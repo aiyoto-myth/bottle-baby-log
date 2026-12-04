@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* 12-04 media-c: Whop's checkout can come back as ?receipt_id=…&checkout_status=success without our ?bought=1 (bizz-n18 live test). Read that as bought=1 and drop Whop's payment ids from the address, before any other script or the counter runs. */(function(){try{var q=new URLSearchParams(location.search);if(q.get('checkout_status')!=='success')return;['receipt_id','payment_id','checkout_status','status','state_id'].forEach(function(k){q.delete(k);});q.set('bought','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bottle Baby Log: kitten foster feeding and weight log</title>
+<meta name="description" content="Feeding and weight log for bottle-baby kitten fosters. Weigh before and after, tap pee and poop, one kitten at a time. It marks no gain in 24 hours, a 10% drop and missed pee, and makes the daily sheet for your foster coordinator. Free, works in the phone browser, no sign-up.">
+<link rel="canonical" href="https://samsbench.com/bottle-baby-log/">
+<meta property="og:title" content="Bottle Baby Log: every feeding, every gram">
+<meta property="og:description" content="Weigh before and after, tap pee and poop. No-gain and missed-pee marks, and a daily sheet for your foster coordinator. Free, no sign-up.">
+<meta property="og:url" content="https://samsbench.com/bottle-baby-log/">
+<meta property="og:image" content="https://samsbench.com/bottle-baby-log/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6efe4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6efe4; --panel:#fffaf2; --panel2:#f1e6d6; --ink:#2b1d14; --ink2:#4d3a2c; --line:#dcc9b1;
+  --accent:#b8430e; --accentInk:#fff; --good:#1f7a3f; --amber:#7a4b00; --amberBg:#ffe7ad; --red:#a3161d; --redBg:#ffd9d6; --focus:#1d4ed8;
+  --shadow:0 1px 0 rgba(60,35,10,.08),0 6px 18px rgba(60,35,10,.08);
+}
+:root[data-theme="night"]{
+  --bg:#16110d; --panel:#221a14; --panel2:#2c221a; --ink:#f4e7d7; --ink2:#e0cdb7; --line:#4a3a2d;
+  --accent:#f0884a; --accentInk:#1a0f08; --good:#7fd69a; --amber:#ffd27a; --amberBg:#3d2c0a; --red:#ff8a80; --redBg:#3f1512; --focus:#8ab4ff;
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Fredoka,"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums}
+
+/* top */
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:980px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-family:Fredoka,sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand svg{flex:none}
+.nightBtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:15px}
+
+.hero{padding:10px 0 18px}
+.hero h1{font-size:clamp(32px,6vw,54px);letter-spacing:-.01em;max-width:16ch}
+.hero p{max-width:60ch;margin:12px 0 0;font-size:18px}
+
+/* litter bar */
+.litter{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:0 0 16px}
+.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.lbar h2{font-size:26px;margin-right:auto}
+.due{font-size:16px}
+.due b{font-size:19px}
+.due.late b{color:var(--red)}
+select.sm,.btn{border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 16px;border:2px solid var(--accent);background:var(--accent);color:var(--accentInk);font-weight:700;cursor:pointer;text-decoration:none;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:15px}
+.btn:disabled{opacity:.55;cursor:default}
+.exbar{background:var(--amberBg);color:var(--amber);border-radius:14px;padding:10px 14px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-weight:700}
+.exbar span{margin-right:auto}
+
+/* kitten tags */
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.tag{position:relative;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:18px;padding:0 0 12px;cursor:pointer;overflow:hidden;min-height:150px;display:flex;flex-direction:column}
+.tag:hover{border-color:var(--ink2)}
+.tag.late{border-color:var(--red)}
+.collar{height:16px;width:100%;flex:none;background:var(--c);position:relative;border-bottom:1px solid rgba(0,0,0,.15)}
+.collar::after{content:"";position:absolute;left:18px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid var(--panel);box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.tag .in{padding:20px 14px 0 60px;flex:1;width:100%}
+.tag .nm{font-family:Fredoka,sans-serif;font-weight:600;font-size:21px;line-height:1.15}
+.tag .sub{font-size:14px}
+.tag .wt{font-size:30px;font-weight:700;margin-top:6px;line-height:1}
+.tag .ch{display:block;font-size:15px;font-weight:700;margin-top:4px;white-space:nowrap}
+.collar,.dot{box-shadow:inset 0 0 0 1px rgba(128,128,128,.7)}
+.ch.slow{color:var(--amber)}
+.ch.up{color:var(--good)} .ch.dn{color:var(--red)} .ch.flat{color:var(--amber)}
+.tag .fed{font-size:15px;margin-top:6px}
+.tag .fed.late{color:var(--red);font-weight:700}
+.flags{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 0}
+.flag{font-size:14px;font-weight:700;border-radius:8px;padding:3px 8px;background:var(--amberBg);color:var(--amber)}
+.flag.red{background:var(--redBg);color:var(--red)}
+
+/* day log */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin:0 0 16px}
+.panel h2{font-size:24px;margin-bottom:6px}
+.daynav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.daynav b{min-width:9ch;text-align:center}
+.log{width:100%;border-collapse:collapse;font-size:15px}
+.log th{text-align:left;font-weight:700;border-bottom:2px solid var(--line);padding:6px 4px;white-space:nowrap}
+.log td{border-bottom:1px solid var(--line);padding:7px 4px;vertical-align:top}
+.log tr.rowbtn{cursor:pointer}
+.log tr.rowbtn:hover td{background:var(--panel2)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.25);margin-right:6px;vertical-align:-1px}
+.empty{padding:14px;border:2px dashed var(--line);border-radius:14px}
+.tblwrap{overflow-x:auto}
+
+/* report */
+.rep{display:grid;gap:12px}
+.rep img{max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.rep textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* chart */
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;margin-top:6px}
+
+/* setup */
+.kids{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0}
+.kid{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}
+.kid .r1{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kid input[type=text]{flex:1 1 140px;min-width:0}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px rgba(0,0,0,.3);cursor:pointer;background:var(--c)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+input[type=text],input[type=number],input[type=email],input[type=datetime-local],select{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 10px;min-height:44px;max-width:100%}
+label.lbl{display:block;font-weight:700;margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2>div{min-width:0}
+#litName,.lbar h2{overflow-wrap:anywhere}
+.tag .nm{overflow-wrap:break-word;word-break:break-word}
+.savewarn{position:sticky;top:0;z-index:15;background:var(--redBg);color:var(--red);font-weight:700;padding:10px 16px;text-align:center}
+details.rules{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.rules summary{cursor:pointer;font-weight:700}
+.rulegrid{display:grid;grid-template-columns:auto 90px;gap:8px 10px;align-items:center;margin-top:10px;max-width:520px}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(20,10,0,.45);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--panel);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);max-height:94vh;overflow-y:auto;padding:0 0 calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{left:50%;right:auto;width:560px;transform:translateX(-50%);bottom:24px;border-radius:22px}}
+.sheet .collar{height:22px}
+.sheet .collar::after{display:none}
+.shd{display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+.shd h3{font-size:26px;margin-right:auto;min-width:0;overflow-wrap:anywhere}
+#shLast{overflow-wrap:anywhere}
+.shb{padding:6px 16px 0}
+.x{border:1px solid var(--line);background:var(--panel);border-radius:999px;width:44px;height:44px;cursor:pointer;font-size:20px}
+.scale{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scale label{font-weight:700;font-size:15px}
+.scale input{width:100%;font-size:32px;font-weight:700;text-align:center;padding:8px;min-height:64px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.hint{font-size:14px;margin-top:2px}
+.took{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--panel2);font-size:18px}
+.took b{font-size:24px}
+.warn{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--amberBg);color:var(--amber);font-weight:700;font-size:15px}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tog{min-height:58px;border:2px solid var(--line);background:var(--bg);border-radius:14px;font-weight:700;font-size:18px;cursor:pointer}
+.tog[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--accentInk)}
+.stool{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.kinds{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:15px;min-height:40px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.sheet .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sheet .acts .btn{flex:1 1 150px;min-height:54px;font-size:17px}
+.more{margin-top:10px;font-size:15px}
+.more summary{cursor:pointer;font-weight:700}
+
+/* pro */
+.pro{border:2px solid var(--accent)}
+.price{font-family:Fredoka,sans-serif;font-size:34px;font-weight:700}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.plan{border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.plan .btn{width:100%;margin-top:8px}
+.ok{color:var(--good);font-weight:700}
+.err{color:var(--red);font-weight:700}
+.faq details{border-top:1px solid var(--line);padding:10px 0}
+.faq summary{cursor:pointer;font-weight:700}
+footer{padding:20px 0 40px;font-size:15px}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:40;display:none;max-width:90vw;font-weight:700}
+#printArea{display:none}
+body.sheetOpen .toast{bottom:auto;top:12px}
+@media(max-width:520px){
+  .tags{grid-template-columns:1fr 1fr;gap:10px}
+  .tag{min-height:140px}
+  .tag .in{padding:18px 10px 0 12px}
+  .collar::after{display:none}
+  .tag .nm{font-size:19px}
+  .tag .wt{font-size:26px}
+  .flags{padding:6px 10px 0}
+  .plans{grid-template-columns:1fr}
+  .log .hideS{display:none}
+}
+@media print{
+  body{background:#fff;color:#000}
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block}
+  #printArea table{border-collapse:collapse;width:100%;font-size:12px;margin-bottom:14px}
+  #printArea th,#printArea td{border:1px solid #999;padding:3px 5px;text-align:left}
+  #printArea h2{font-size:18px;margin:14px 0 6px}
+}
+</style>
+</head>
+<body>
+<div class="savewarn" id="saveWarn" role="alert" hidden>This browser is not saving your log (private mode or storage full). Use "Download backup" now so nothing is lost.</div>
+<header class="top">
+  <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="2" width="10" height="5" rx="2" fill="#b8430e"/><rect x="9" y="7" width="14" height="22" rx="5" fill="#f4e2c6" stroke="#7a4b20" stroke-width="2"/><path d="M12 15h8M12 19h8M12 23h8" stroke="#7a4b20" stroke-width="1.6"/></svg>Bottle Baby Log</a>
+  <button class="nightBtn" id="nightBtn" aria-pressed="false">Night screen</button>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <h1>Every feeding, every gram, every kitten.</h1>
+    <p>For fosters with bottle babies. Tap the kitten, type the weight before and after, tap pee and poop. The log marks a kitten that hasn't gained in 24 hours, dropped 10%, or hasn't peed, and makes the daily sheet your foster coordinator asks for. Free, works in your phone's browser, no sign-up.</p>
+  </section>
+
+  <div class="exbar" id="exBar" hidden><span>This is an example litter. Tap a kitten to try it.</span><button class="btn small" id="startOwn">Start my litter</button></div>
+
+  <section class="litter" id="litterBox">
+    <div class="lbar">
+      <h2 id="litName">Litter</h2>
+      <select class="sm" id="litPick" aria-label="Switch litter" hidden></select>
+      <div class="due" id="dueLine"></div>
+    </div>
+    <div class="tags" id="tags"></div>
+  </section>
+
+  <section class="panel" id="startBox" hidden>
+    <h2>Start your litter</h2>
+    <p>Name the litter, say how many kittens, and pick each one's collar colour (or nail-polish dot). You can rename them any time.</p>
+    <div class="grid2">
+      <div><label class="lbl" for="nLit">Litter name</label><input type="text" id="nLit" maxlength="40" placeholder="Pumpkin litter" style="width:100%"></div>
+      <div><label class="lbl" for="nCount">Kittens</label><select id="nCount" style="width:100%"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+    </div>
+    <label class="lbl" for="nEvery">Feeding every</label>
+    <select id="nEvery"><option value="2">2 hours</option><option value="2.5">2½ hours</option><option value="3" selected>3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option></select>
+    <p class="row" style="margin-top:14px"><button class="btn" id="nGo">Start logging</button><button class="btn ghost" id="nCancel">Back to the example</button></p>
+  </section>
+
+  <section class="panel" id="dayBox">
+    <h2>The log</h2>
+    <div class="daynav"><button class="btn small ghost" id="dPrev" aria-label="Previous day">←</button><b id="dLabel"></b><button class="btn small ghost" id="dNext" aria-label="Next day">→</button></div>
+    <div id="dayLog"></div>
+  </section>
+
+  <section class="panel" id="repBox">
+    <h2>Daily sheet for your coordinator</h2>
+    <p>One picture with each kitten's latest weight, its change over 24 hours, feedings, mL, pee, poop and anything marked. Send it by text or email the way your rescue asks.</p>
+    <label class="lbl" for="sWho">Your name on the sheet (so your coordinator knows whose litter it is)</label><input type="text" id="sWho" maxlength="40" placeholder="Dana" style="width:100%;max-width:360px">
+    <div class="row" style="margin-top:12px"><button class="btn" id="mkRep">Today so far</button><button class="btn ghost" id="mkRepY">Yesterday's whole day</button><button class="btn ghost" id="mkRepD" hidden>Sheet for <span id="repDay"></span></button></div>
+    <div class="rep" id="repOut" hidden>
+      <img id="repImg" alt="Daily sheet">
+      <div class="row"><button class="btn" id="repShare">Send the picture</button><button class="btn ghost" id="repSave">Save picture</button><button class="btn ghost" id="repCopy">Copy as text</button></div>
+      <label class="lbl" for="repText">Text version</label>
+      <textarea id="repText" readonly></textarea>
+    </div>
+  </section>
+
+  <section class="panel chart" id="chartBox">
+    <h2>Weights</h2>
+    <p id="chartNote" style="margin:0 0 6px"></p>
+    <div id="chart"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="panel" id="setBox">
+    <h2>Kittens and rules</h2>
+    <div class="grid2">
+      <div><label class="lbl" for="sLit">Litter name</label><input type="text" id="sLit" maxlength="40" style="width:100%"></div>
+      <div><label class="lbl" for="sEvery">Feeding every</label><select id="sEvery" style="width:100%"><option value="2">2 hours</option><option value="2.5">2½ hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option></select></div>
+    </div>
+    <div class="kids" id="kids"></div>
+    <div class="row"><button class="btn small ghost" id="addKid">Add a kitten</button><button class="btn small ghost" id="newLit">New litter</button><button class="btn small ghost" id="csvBtn">Download CSV</button><button class="btn small ghost" id="stayBtn">Whole-stay report</button></div>
+    <details class="rules" id="rulesBox">
+      <summary>When to mark a kitten (set these to your rescue's rules)</summary>
+      <p style="margin:8px 0 0">The page only shows what your log says; your rescue's foster guide and vet decide what it means and when to call. The defaults are starting points from published foster guides: Best Friends says to contact your medical staff right away if a kitten is not gaining or is losing, that kittens gain about ½ ounce (14 g) a day, and that they take about 8 mL of formula per ounce of body weight a day; San Diego Humane asks fosters to report a drop of 10% in a day; the ASPCA bottle-feeding guide says to call if a kitten hasn't peed after 2 feedings or in 12 hours.</p>
+      <div class="rulegrid">
+        <label for="rNoGain">No gain over (hours)</label><input type="number" id="rNoGain" min="6" max="96" step="1">
+        <label for="rDrop">Drop of (%)</label><input type="number" id="rDrop" min="1" max="50" step="1">
+        <label for="rMinGain">Slow: gained less than (g a day, 0 = off)</label><input type="number" id="rMinGain" min="0" max="30" step="1">
+        <label for="rNoWeigh">No weight logged for (hours, 0 = off)</label><input type="number" id="rNoWeigh" min="0" max="96" step="1">
+        <label for="rPeeF">No pee at this many feedings in a row (0 = off)</label><input type="number" id="rPeeF" min="0" max="10" step="1">
+        <label for="rPeeH">No pee for (hours, 0 = off)</label><input type="number" id="rPeeH" min="0" max="72" step="1">
+        <label for="rPoopH">No poop for (hours, 0 = off)</label><input type="number" id="rPoopH" min="0" max="168" step="1">
+        <label for="rMl">Formula guide, mL per ounce a day</label><input type="number" id="rMl" min="1" max="20" step="0.5">
+      </div>
+    </details>
+  </section>
+
+  <section class="panel pro" id="proSec">
+    <h2>Pro: for fosters who do litter after litter</h2>
+    <p>Free is the whole log for one litter: every feeding, the marks, the daily sheet, the weight chart and the whole-stay report. Pro is for the rest of kitten season.</p>
+    <ul>
+      <li>Several litters at once (two litters, or a mom and her kittens apart), switch with one tap</li>
+      <li>Past litters kept when you start the next one, each with its whole-stay report</li>
+      <li>CSV of every feeding for your rescue's records or a spreadsheet</li>
+    </ul>
+    <div id="proBuy">
+      <div class="plans">
+        <div class="plan"><span class="price" id="pOnce">$12</span> once<br>Every litter after this one too.<a class="btn" id="buyOnce" href="#" rel="noopener">Get Pro</a></div>
+        <div class="plan"><span class="price" id="pMonth">$2</span> a month<br>For kitten season; cancel any time.<a class="btn ghost" id="buyMonth" href="#" rel="noopener">Get Pro monthly</a></div>
+      </div>
+      <p style="font-size:15px">Checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
+      <label for="proKey" class="lbl">Already bought? Enter the email you paid with, or a gift code.</label>
+      <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
+    </div>
+    <p id="proMsg" aria-live="polite"></p>
+    <div id="proState"></div>
+  </section>
+
+  <section class="panel faq" id="how">
+    <h2>Questions</h2>
+    <details><summary>Where do my kittens' records go?</summary><p>Nowhere. Everything stays in this browser on this phone. No account, no server copy. Use "Download backup" below to keep a copy or move to another phone.</p></details>
+    <details><summary>Why weigh before and after?</summary><p>Weight after minus weight before is what the kitten drank (1 gram of formula is about 1 mL). If you only weigh once a day, leave "after" empty and type the mL from the bottle. Only weights taken before a feeding are used for the 24-hour change, because the after-weight has milk in it.</p></details>
+    <details><summary>Does it tell me what's wrong with a kitten?</summary><p>No. It shows what your log says (no gain since yesterday, a drop, no pee logged) so it is easy to see and easy to tell your coordinator. Your rescue's guide and vet decide what it means.</p></details>
+    <details><summary>Grams or ounces?</summary><p>Grams. Most rescues ask for grams because a kitten gains about 10 to 15 grams a day, too small to see on an ounce scale.</p></details>
+    <details><summary>Can my phone lose the log?</summary><p>It lives in this browser. Clearing the browser's data erases it, and iPhone Safari can clear a site's data after about a week without a visit (between litters, say). Add the page to your home screen, and use "Download backup" when a litter goes back or before a long gap.</p></details>
+    <details><summary>Can two of us log the same litter?</summary><p>Not yet: the log lives on one phone. Send the daily sheet to the other person, or hand over a backup file.</p></details>
+    <div class="row" style="margin-top:14px">
+      <button class="btn small ghost" id="bBackup">Download backup</button>
+      <label class="btn small ghost" for="restoreFile" style="cursor:pointer">Restore a backup</label>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      <button class="btn small ghost" id="bShare">Copy a link for another foster</button>
+      <button class="btn small ghost" id="bWipe">Erase everything here</button>
+    </div>
+  </section>
+
+  <footer>Bottle Baby Log is a small independent tool from <a href="https://samsbench.com/">samsbench</a>. More small tools at <a href="https://samsbench.com/">samsbench.com</a>. It keeps your log and does the arithmetic; it is not veterinary advice.<p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p></footer>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shName" hidden>
+  <div class="collar" id="shCollar"></div>
+  <div class="shd"><h3 id="shName">Kitten</h3><button class="x" id="shClose" aria-label="Close">✕</button></div>
+  <div class="shb">
+    <div class="kinds" role="group" aria-label="What is this entry">
+      <button class="chip" data-kind="feed" aria-pressed="true">Feeding</button>
+      <button class="chip" data-kind="potty" aria-pressed="false">Potty only</button>
+      <button class="chip" data-kind="weigh" aria-pressed="false">Weigh-in only</button>
+    </div>
+    <div id="shLast" class="hint"></div>
+    <div class="scale" id="fScale" style="margin-top:8px">
+      <div><label for="fBefore" id="lBefore">Weight before (g)</label><input id="fBefore" class="num" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="—"></div>
+      <div id="afterBox"><label for="fAfter">Weight after (g)</label><input id="fAfter" class="num" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="—"></div>
+    </div>
+    <div class="took" id="fTook"></div>
+    <div class="warn" id="fWarn" hidden></div>
+    <div class="toggles">
+      <button class="tog" id="fPee" aria-pressed="false">Pee</button>
+      <button class="tog" id="fPoop" aria-pressed="false">Poop</button>
+    </div>
+    <div class="stool" id="fStool" hidden>
+      <button class="chip" data-stool="formed" aria-pressed="false">Formed</button>
+      <button class="chip" data-stool="soft" aria-pressed="false">Soft</button>
+      <button class="chip" data-stool="runny" aria-pressed="false">Runny</button>
+      <button class="chip" data-stool="blood" aria-pressed="false">Blood</button>
+      <button class="chip" data-stool="other" aria-pressed="false">Odd colour</button>
+    </div>
+    <div id="kitBox" hidden><label class="lbl" for="fKit">Kitten (change it if you logged the wrong one)</label><select id="fKit" style="width:100%"></select></div>
+    <details class="more" id="fMore">
+      <summary>mL from the bottle, time, note</summary>
+      <div class="grid2" style="margin-top:8px">
+        <div id="mlBox"><label class="lbl" for="fMl">mL taken (if you didn't weigh after)</label><input id="fMl" class="num" inputmode="decimal" autocomplete="off" style="width:100%"></div>
+        <div><label class="lbl" for="fTime">Time</label><input type="datetime-local" id="fTime" style="width:100%"></div>
+      </div>
+      <label class="lbl" for="fNote">Note</label><input type="text" id="fNote" maxlength="200" style="width:100%" placeholder="Slow on the bottle, burped well…">
+    </details>
+    <div class="acts">
+      <button class="btn" id="fSaveNext">Save, next kitten</button>
+      <button class="btn ghost" id="fSave">Save</button>
+      <button class="btn ghost" id="fDel" hidden>Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script>
+/*CORE-START*/
+var BBL = (function(){
+  'use strict';
+  var H = 3600e3, DAY = 24 * H;
+  /* Defaults are starting points; the foster sets them to the rescue's rules. minGain/noWeighH 0 = off. */
+  var DEFAULT_RULES = {noGainH: 24, dropPct: 10, minGain: 5, noWeighH: 30, peeFeeds: 2, peeH: 12, poopH: 48, mlPerOz: 8};
+  var COLORS = [
+    {k: 'red', name: 'Red', hex: '#d6303a'}, {k: 'orange', name: 'Orange', hex: '#ea7a1e'}, {k: 'yellow', name: 'Yellow', hex: '#e8b616'},
+    {k: 'green', name: 'Green', hex: '#2f9a4b'}, {k: 'teal', name: 'Teal', hex: '#1a9a9a'}, {k: 'blue', name: 'Blue', hex: '#2f6fd6'},
+    {k: 'purple', name: 'Purple', hex: '#7d4cc9'}, {k: 'pink', name: 'Pink', hex: '#e05aa0'}, {k: 'brown', name: 'Brown', hex: '#8a5a32'},
+    {k: 'black', name: 'Black', hex: '#2a2a2a'}, {k: 'white', name: 'White', hex: '#f4f1ea'}, {k: 'grey', name: 'Grey', hex: '#8f8f8f'}
+  ];
+  var STOOLS = ['formed', 'soft', 'runny', 'blood', 'other'];
+  var STOOL_WORD = {formed: 'formed', soft: 'soft', runny: 'runny', blood: 'BLOOD', other: 'odd colour'};
+  function colorOf(k){ for(var i = 0; i < COLORS.length; i++) if(COLORS[i].k === k) return COLORS[i]; return COLORS[COLORS.length - 1]; }
+  function num(x){ if(x === '' || x == null) return null; var n = +String(x).replace(',', '.'); return isFinite(n) ? n : null; }
+
+  /* An entry is a feeding, a potty-only visit (stimulated, no bottle) or a weigh-in. Old entries: weighOnly -> weigh, else feed. */
+  function kindOf(e){ return e.kind === 'potty' || e.kind === 'weigh' || e.kind === 'feed' ? e.kind : (e.weighOnly ? 'weigh' : 'feed'); }
+  function isFeed(e){ return kindOf(e) === 'feed'; }
+  /* What a feeding took, in mL (1 g of formula ~ 1 mL). A typed amount wins; else after - before when both are there and it is >= 0. */
+  function intake(e){
+    if(kindOf(e) !== 'feed') return null;
+    var ml = num(e.ml); if(ml != null && ml >= 0) return ml;
+    var b = num(e.before), a = num(e.after);
+    if(b != null && a != null && a - b >= 0) return Math.round((a - b) * 10) / 10;
+    return null;
+  }
+  function byTime(a, b){ return a.t - b.t || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }
+  function entriesOf(litter, kid){ return litter.log.filter(function(e){ return e.k === kid; }).sort(byTime); }
+  /* Body weight readings: the weight before a feeding, or a weigh-in. A weight after a feeding has milk in it, so it is not used. */
+  function weights(litter, kid){
+    return entriesOf(litter, kid).filter(function(e){ return num(e.before) != null && num(e.before) > 0; }).map(function(e){ return {t: e.t, g: num(e.before)}; });
+  }
+  function latestWeight(litter, kid, now){
+    var w = weights(litter, kid).filter(function(x){ return x.t <= now; }); return w.length ? w[w.length - 1] : null;
+  }
+  /* Change over about a day: the latest weight against the reading closest to `hours` (24) before it, 0.75x-1.5x back.
+     If a weigh-in was missed, the newest reading 1.5x-3x back is used instead and the result says so (approx). perDay = grams per 24 h. */
+  function change24(litter, kid, now, hours){
+    var lim = (hours || 24) * H, w = weights(litter, kid).filter(function(x){ return x.t <= now; }); if(!w.length) return null;
+    var last = w[w.length - 1], best = null, approx = false;
+    w.forEach(function(x){ var d = last.t - x.t; if(d >= 0.75 * lim && d <= 1.5 * lim && (!best || Math.abs(d - lim) < Math.abs(last.t - best.t - lim))) best = x; });
+    if(!best){ for(var i = w.length - 1; i >= 0; i--){ var d = last.t - w[i].t; if(d > 1.5 * lim && d <= 3 * lim){ best = w[i]; approx = true; break; } } }
+    if(!best) return null;
+    var g = Math.round((last.g - best.g) * 10) / 10, hrs = (last.t - best.t) / H;
+    return {from: best, to: last, g: g, pct: (last.g - best.g) / best.g * 100, hours: hrs, perDay: Math.round(g / hrs * 24 * 10) / 10, approx: approx};
+  }
+  function lastWhere(list, f){ for(var i = list.length - 1; i >= 0; i--) if(f(list[i])) return list[i]; return null; }
+  /* Flags shown on a kitten at time `now`. Thresholds are the rescue's (rules); the page never says what is wrong, only what the log shows. */
+  function flags(litter, kid, now, rules){
+    rules = rules || DEFAULT_RULES; var out = [];
+    for(var gi = 0; gi < litter.kittens.length; gi++) if(litter.kittens[gi].id === kid && litter.kittens[gi].gone && litter.kittens[gi].gone < now) return out;   // moved on: nothing to check
+    var all = entriesOf(litter, kid).filter(function(e){ return e.t <= now; });
+    var w = weights(litter, kid).filter(function(x){ return x.t <= now; });
+    var feeds = all.filter(isFeed);
+    if(w.length){
+      var last = w[w.length - 1];
+      /* drop: latest weight is dropPct% or more under the highest reading in the 26 h before it */
+      var top = null; w.forEach(function(x){ if(x.t < last.t && last.t - x.t <= 26 * H && (!top || x.g > top.g)) top = x; });
+      if(top && (top.g - last.g) * 100 >= rules.dropPct * top.g - 1e-9) out.push({k: 'drop', level: 'red', text: 'Down ' + Math.round((top.g - last.g) / top.g * 100) + '% (' + fmtG(top.g - last.g) + ') in ' + fmtHours(last.t - top.t)});
+      var c = change24(litter, kid, now, rules.noGainH);
+      if(c && !out.length){
+        var span = fmtHours(c.hours * H);
+        if(c.g < 0) out.push({k: 'lost', level: 'red', text: 'Lost ' + fmtG(-c.g) + ' in ' + span});
+        else if(c.g === 0) out.push({k: 'nogain', level: 'amber', text: 'No gain in ' + span});
+        else if(rules.minGain > 0){
+          /* slow gain is judged on averages (readings in the 6 h up to the latest vs within 3 h of a day earlier), so one
+             scale wobble of a few grams does not mark a healthy kitten (r2 product #3); falls back to the single readings */
+          var near = w.filter(function(x){ return last.t - x.t <= 6 * H; }), back = w.filter(function(x){ return Math.abs(last.t - x.t - c.hours * H) <= 3 * H; });
+          var avg = function(a){ return a.reduce(function(s, x){ return s + x.g; }, 0) / a.length; }, tm = function(a){ return a.reduce(function(s, x){ return s + x.t; }, 0) / a.length; };
+          var per = back.length && near.length && tm(near) > tm(back) ? (avg(near) - avg(back)) / ((tm(near) - tm(back)) / DAY) : c.perDay;
+          if(per < rules.minGain) out.push({k: 'slow', level: 'amber', text: 'Slow gain, about ' + Math.max(0, Math.round(per)) + ' g a day'});   // the number the rule judged (r2b #4)
+        }
+      }
+      if(rules.noWeighH > 0 && now - last.t >= rules.noWeighH * H && feeds.some(function(e){ return e.t > last.t; })) out.push({k: 'noweigh', level: 'amber', text: 'No weight logged in ' + fmtHours(now - last.t)});
+    } else if(rules.noWeighH > 0 && feeds.length && now - all[0].t >= rules.noWeighH * H) out.push({k: 'noweigh', level: 'amber', text: 'No weight logged yet'});
+    if(feeds.length){
+      var lp = lastWhere(all, function(e){ return e.pee; });
+      var since = feeds.filter(function(e){ return !lp || e.t > lp.t; });
+      var start = lp ? lp.t : all[0].t;
+      if(rules.peeFeeds > 0 && since.length >= rules.peeFeeds) out.push({k: 'pee', level: 'amber', text: 'No pee at the last ' + since.length + ' feedings'});
+      else if(rules.peeH > 0 && since.length && now - start >= rules.peeH * H) out.push({k: 'pee', level: 'amber', text: 'No pee logged in ' + fmtHours(now - start)});
+      var lo = lastWhere(all, function(e){ return e.poop; }), st = lo ? lo.t : all[0].t;
+      if(rules.poopH > 0 && now - st >= rules.poopH * H) out.push({k: 'poop', level: 'amber', text: 'No poop logged in ' + fmtHours(now - st)});
+    }
+    /* stool seen in the last 24 h: blood red, runny and odd colour amber (any of them, not just the latest poop) */
+    var recent = all.filter(function(e){ return e.poop && now - e.t <= DAY; });
+    var bl = lastWhere(recent, function(e){ return e.stool === 'blood'; }), rn = lastWhere(recent, function(e){ return e.stool === 'runny'; }), ot = lastWhere(recent, function(e){ return e.stool === 'other'; });
+    if(bl) out.push({k: 'blood', level: 'red', text: 'Blood in stool at ' + fmtClock(bl.t)});
+    if(rn) out.push({k: 'runny', level: 'amber', text: 'Runny stool at ' + fmtClock(rn.t)});
+    if(ot) out.push({k: 'other', level: 'amber', text: 'Odd-coloured stool at ' + fmtClock(ot.t)});
+    return out;
+  }
+  function fmtG(g){ g = Math.round(g * 10) / 10; return (g % 1 ? g.toFixed(1) : String(g)) + ' g'; }
+  function fmtHours(ms){ var h = ms / H; if(h < 1) return Math.max(1, Math.round(ms / 60e3)) + ' min'; if(h < 48) return Math.round(h) + ' h'; return Math.round(h / 24 * 10) / 10 + ' days'; }
+  function fmtClock(t){ return new Date(t).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}); }
+  function fmtAgo(ms){ if(ms < 60e3) return 'just now'; var m = Math.round(ms / 60e3); if(m < 60) return m + ' min ago'; var h = Math.floor(m / 60), r = m % 60; return h + 'h ' + (r < 10 ? '0' : '') + r + 'm ago'; }
+  function fmtChange(c){ return c ? (c.g > 0 ? '+' : '') + fmtG(c.g) + ' in ' + fmtHours(c.hours * H) : ''; }
+  /* local calendar day key for a time: 2026-12-04 */
+  function dayKey(t){ var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dayStart(key){ var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); }
+  function nextDay(key){ var p = key.split('-'); return dayKey(new Date(+p[0], +p[1] - 1, +p[2] + 1, 12).getTime()); }
+  function prevDay(key){ var p = key.split('-'); return dayKey(new Date(+p[0], +p[1] - 1, +p[2] - 1, 12).getTime()); }
+  function days(litter){ var s = {}; litter.log.forEach(function(e){ s[dayKey(e.t)] = 1; }); return Object.keys(s).sort(); }
+  /* Expected formula for a day from body weight (rescue's mL per ounce per day; Best Friends uses about 8). */
+  function guideMl(g, rules){ return g == null ? null : Math.round(g / 28.3495 * (rules || DEFAULT_RULES).mlPerOz); }
+  function ageDays(k, t){ if(k.age == null || k.age === '' || !k.ageAt) return null; return Math.floor(+k.age + (dayStart(dayKey(t)) - dayStart(dayKey(k.ageAt))) / DAY + 0.5); }
+
+  /* One day's sheet for one kitten. A day still running (now inside it) is "so far": asOf is set and the guide is cut to the hours gone. */
+  function daySummary(litter, kit, key, rules, now){
+    var a = dayStart(key), b = dayStart(nextDay(key));
+    var end = Math.min(b - 1, now == null ? b - 1 : now), asOf = now != null && now >= a && now < b ? now : null;
+    var es = entriesOf(litter, kit.id).filter(function(e){ return e.t >= a && e.t <= end; });
+    var feeds = es.filter(isFeed), ml = 0, mlKnown = 0;
+    feeds.forEach(function(e){ var v = intake(e); if(v != null){ ml += v; mlKnown++; } });
+    var inDay = weights(litter, kit.id).filter(function(x){ return x.t >= a && x.t <= end; });
+    var first = inDay.length ? inDay[0] : null, last = inDay.length ? inDay[inDay.length - 1] : null;
+    var stools = {}; es.forEach(function(e){ if(e.poop) stools[e.stool || 'logged'] = (stools[e.stool || 'logged'] || 0) + 1; });
+    var base = last || latestWeight(litter, kit.id, end), guide = guideMl(base ? base.g : null, rules);
+    if(guide != null && asOf) guide = Math.round(guide * (asOf - a) / (b - a));
+    return {
+      kit: kit, key: key, asOf: asOf, feeds: feeds.length, ml: Math.round(ml * 10) / 10, mlKnown: mlKnown,
+      first: first, last: last, change: last ? change24(litter, kit.id, last.t, rules && rules.noGainH) : null,
+      guide: guide, guideFair: mlKnown > 0 && mlKnown === feeds.length,
+      pee: es.filter(function(e){ return e.pee; }).length, poop: es.filter(function(e){ return e.poop; }).length, stools: stools,
+      notes: es.filter(function(e){ return e.note; }).map(function(e){ return {t: e.t, note: e.note}; }),
+      flags: flags(litter, kit.id, end, rules), age: ageDays(kit, a)
+    };
+  }
+  function stoolWords(s){ return Object.keys(s.stools).filter(function(x){ return x !== 'logged'; }).map(function(x){ return STOOL_WORD[x] || x; }); }
+  function mlWords(s){ return s.mlKnown ? s.ml + ' mL' + (s.mlKnown < s.feeds ? ' (' + s.mlKnown + ' of ' + s.feeds + ' measured)' : '') : ''; }
+  /* kittens on a day's sheet: everyone still in the litter, plus kittens that moved on but have entries that day */
+  function sheetKittens(litter, key){
+    var a = dayStart(key), b = dayStart(nextDay(key));
+    return litter.kittens.filter(function(k){ return !k.gone || k.gone >= a || litter.log.some(function(e){ return e.k === k.id && e.t >= a && e.t < b; }); });
+  }
+  function dayText(litter, key, rules, now, who){
+    var d = new Date(dayStart(key) + 12 * H).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
+    var a = dayStart(key), b = dayStart(nextDay(key)), soFar = now != null && now >= a && now < b;
+    var lines = [(litter.name || 'Litter') + ' · ' + d + (soFar ? ' (so far, as of ' + fmtClock(now) + ')' : '') + (who ? ' · foster: ' + who : '')];
+    sheetKittens(litter, key).forEach(function(k){
+      var s = daySummary(litter, k, key, rules, now), parts = [];
+      parts.push(s.last ? 'wt ' + fmtG(s.last.g) + ' at ' + fmtClock(s.last.t) + (s.change ? ' (' + fmtChange(s.change) + ')' : '') : 'no weight');
+      parts.push(s.feeds + ' feeding' + (s.feeds === 1 ? '' : 's') + (s.mlKnown ? ', ' + mlWords(s) : ''));
+      var sw = stoolWords(s);
+      parts.push('pee ' + s.pee + ', poop ' + s.poop + (sw.length ? ' (' + sw.join(', ') + ')' : ''));
+      var gone = k.gone && k.gone >= a && k.gone < b ? ', MOVED ON ' + fmtClock(k.gone) + (k.goneWhy ? ' (' + k.goneWhy + ')' : '') : k.gone && k.gone < a ? ', moved on earlier' : '';
+      lines.push('- ' + (k.name || colorOf(k.color).name) + ' (' + colorOf(k.color).name.toLowerCase() + (s.age != null ? ', ~' + s.age + ' days old' : '') + gone + '): ' + parts.join('; ') + (s.flags.length ? '. CHECK: ' + s.flags.map(function(f){ return f.text; }).join('; ') : ''));
+      s.notes.forEach(function(n){ lines.push('    ' + fmtClock(n.t) + ' ' + n.note); });
+    });
+    return lines.join('\n');
+  }
+  function nextDue(litter, kid){
+    var f = entriesOf(litter, kid).filter(isFeed); if(!f.length) return null;
+    return f[f.length - 1].t + (+litter.every || 3) * H;
+  }
+  function csv(litter){
+    var names = {}; litter.kittens.forEach(function(k){ names[k.id] = k; });
+    var rows = [['date', 'time', 'kitten', 'collar', 'entry', 'weight_before_g', 'weight_after_g', 'took_ml', 'pee', 'poop', 'stool', 'note']];
+    litter.log.slice().sort(byTime).forEach(function(e){
+      var k = names[e.k] || {name: '?', color: ''}, d = new Date(e.t);
+      rows.push([dayKey(e.t), ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), k.name, colorOf(k.color).name, kindOf(e), num(e.before) == null ? '' : num(e.before), num(e.after) == null ? '' : num(e.after), intake(e) == null ? '' : intake(e), e.pee ? 1 : 0, e.poop ? 1 : 0, e.stool || '', e.note || '']);
+    });
+    return rows.map(function(r){ return r.map(function(c){ c = String(c); if(/^[=+\-@\t\r]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n') + '\r\n';
+  }
+  return {DEFAULT_RULES: DEFAULT_RULES, COLORS: COLORS, STOOLS: STOOLS, STOOL_WORD: STOOL_WORD, colorOf: colorOf, num: num, kindOf: kindOf, intake: intake, weights: weights, latestWeight: latestWeight,
+    change24: change24, flags: flags, daySummary: daySummary, dayText: dayText, sheetKittens: sheetKittens, stoolWords: stoolWords, mlWords: mlWords, fmtChange: fmtChange,
+    dayKey: dayKey, dayStart: dayStart, nextDay: nextDay, prevDay: prevDay,
+    days: days, guideMl: guideMl, ageDays: ageDays, nextDue: nextDue, csv: csv, fmtG: fmtG, fmtHours: fmtHours, fmtClock: fmtClock, fmtAgo: fmtAgo,
+    entriesOf: entriesOf, isFeed: isFeed, H: H, DAY: DAY};
+})();
+if(typeof module !== 'undefined') module.exports = BBL;
+/*CORE-END*/
+</script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var SITE = 'https://samsbench.com/bottle-baby-log/';
+var APP_KEY = 'bottle-baby-log';
+var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_0YM0dWxXq5lgxAW/';     // one-time, returns to SITE?bought=1#proSec
+var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_oRaTx2PygZ6M8';     // one-time plan, used with ?a=<affiliate>
+var CHECKOUT_MONTH = 'https://whop.com/checkout/ch_PSO5J7UmCAzXqHL/';   // monthly, returns to SITE?bought=1#proSec
+var PRICE = '$12', PRICE_MONTH = '$2';
+var GIFT_OK = {};
+function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
+var KEY = 'kt.v1', PROKEY = 'kt.pro', ONCEKEY = 'kt.once', THEMEKEY = 'kt.theme';
+
+function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+
+/* ---------- measurement (GoatCounter). ?via follows the visitor down the funnel for 60 days. ----------
+   Letters: own code ktNNN (bulk ktbNNNN) -> via-ktNNN on landing, once per browser.
+   Pass-on link ktNNN-s -> via-ktNNN-s only when another browser really uses the log (3 feedings in its own litter, or a daily sheet),
+   once per letter per browser; never in the recipient's own browser, never in a selftest browser. Funnel events carry the group
+   (.ktmail / .ktshare / .ktbmail / .ktbshare) or any other via as-is. Self-test (?via=selftest*&fire=all) sends only suffixed names. */
+var GC_CODE = 'bottlebabylog';
+var VIA_EV = '', SHARE_PENDING = '';
+var CODE_RE = /^kt(\d{3}|b\d{4})(-s)?$/;
+function viaGroup(v){ var m = CODE_RE.exec(v); return m ? (m[1].length > 3 ? 'ktb' : 'kt') + (m[2] ? 'share' : 'mail') : v; }
+function viasSeen(){ try{ var a = JSON.parse(localStorage.getItem('kt.vias') || '[]'); return Array.isArray(a) ? a.filter(function(x){ return typeof x === 'string'; }) : []; }catch(e){ return []; } }
+/* A self-test browser stays one (review r1 #4): ?via=selftestN marks it until ?selftest=off, so opening a pass-on link in it never adds to real counts. */
+var SELFTAG = (function(){
+  var q = null, v = ''; try{ q = new URLSearchParams(location.search); v = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); }catch(e){}
+  try{
+    if(q && q.get('selftest') === 'off'){ localStorage.removeItem('kt.selftest'); return ''; }
+    if(v.indexOf('selftest') === 0){ localStorage.setItem('kt.selftest', v); return v; }
+    var t = localStorage.getItem('kt.selftest') || ''; return /^selftest[a-z0-9-]*$/.test(t) ? t : '';
+  }catch(e){ return v.indexOf('selftest') === 0 ? v : ''; }
+})();
+var SELFTEST = !!SELFTAG;
+var SRC = SELFTEST ? SELFTAG : (function(){
+  var v = '';
+  try{ v = (new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); }catch(e){}
+  VIA_EV = v;
+  var m = CODE_RE.exec(v), seen = viasSeen();
+  if(m && !m[2] && seen.indexOf(v) < 0){ seen.push(v); try{ localStorage.setItem('kt.vias', JSON.stringify(seen.slice(-20))); }catch(e){} }
+  if(m && m[2]){
+    VIA_EV = '';
+    if(seen.indexOf('kt' + m[1]) >= 0) v = 'kt' + m[1];
+    else SHARE_PENDING = v;
+  }
+  if(SHARE_PENDING){ try{ localStorage.setItem('kt.sharePending', JSON.stringify({v: SHARE_PENDING, t: Date.now()})); }catch(e){} }
+  try{
+    var o = JSON.parse(localStorage.getItem('kt.src') || 'null'), live = o && typeof o.v === 'string' && Date.now() - o.t < 60 * 864e5;
+    if(!v && new URLSearchParams(location.search).get('a') && !live) v = 'aff';   // an affiliate link never wipes a letter's code (r1 #11)
+    if(v){ localStorage.setItem('kt.src', JSON.stringify({v: v, t: Date.now()})); return viaGroup(v); }
+    return live ? viaGroup(o.v) : '';
+  }catch(e){ return viaGroup(v); }
+})();
+function shareUse(){
+  if(HUSH || SELFTEST || S.example) return;
+  var pend = lsGet('kt.sharePending', null), p = SHARE_PENDING || (pend && typeof pend.v === 'string' && Date.now() - pend.t < 60 * 864e5 ? pend.v : ''), since = pend && +pend.t || Date.now();
+  if(!/^kt(\d{3}|b\d{4})-s$/.test(p)) return;
+  var clear = function(){ SHARE_PENDING = ''; try{ localStorage.removeItem('kt.sharePending'); }catch(e){} };
+  if(viasSeen().indexOf(p.slice(0, -2)) >= 0){ clear(); return; }
+  if(S.litters.some(function(l){ return l.log.some(function(e){ return e.t < since - 60e3; }); })){ clear(); return; }   // was using the log before the link came (r2 #8)
+  var done = lsGet('kt.shareFired', []); if(!Array.isArray(done)) done = [];
+  if(done.indexOf(p) >= 0 || ONCE['s:' + p]) return;
+  ONCE['s:' + p] = 1;
+  track('via-' + p, function(){ SHARE_PENDING = ''; try{ localStorage.removeItem('kt.sharePending'); }catch(e){} var d = lsGet('kt.shareFired', []); if(!Array.isArray(d)) d = []; d.push(p); lsSet('kt.shareFired', d.slice(-20)); });
+}
+var FUNNEL_EV = {'tool-start':1, 'feed-logged':1, 'feeds-10':1, 'report-made':1, 'report-sent':1, 'day-2':1, 'return-visit':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'buy-month':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
+var SELFTEST_EVENTS = ['tool-start', 'feed-logged', 'feeds-10', 'report-made', 'report-sent', 'day-2', 'return-visit', 'pro-view', 'pro-limit', 'buy-click', 'buy-month', 'bought-return', 'pro-unlocked', 'pro-gift', 'share-copy',
+  'example-feed', 'example-report', 'potty-only', 'moved-on', 'flag-shown', 'entry-edit', 'weigh-only', 'csv', 'stay-report', 'litter-2', 'backup', 'restore', 'night-on', 'pro-notfound', 'pro-lapsed', 'return-day', 'save-failed', 'pageview'];
+var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, GC_WAIT = 0, HUSH = false;
+var SKIP = (function(){ try{ return localStorage.getItem('skipgc') === 't'; }catch(e){ return false; } })();   // hand testing: localStorage.skipgc = 't'
+/* One hit every 700 ms; the first waits 1.5 s for count.js (GoatCounter drops more than ~4 a second per visitor).
+   `done` runs only once the plain hit has really gone out, so a "sent once" mark is never written for a hit that was lost
+   when the page closed (r1 #1): it is sent again on the next visit. A page being left sends what is still queued at once (sendBeacon). */
+function track(name, done){
+  if(SKIP) return;
+  try{
+    if(SELFTEST){ QUEUE.push({names: [name.indexOf('via-') === 0 || name.indexOf('.selftest') >= 0 ? name : name + '.' + SELFTAG], done: done}); drain(); return; }
+    QUEUE.push({names: SRC && FUNNEL_EV[name] ? [name + '.' + SRC, name] : [name], done: done}); drain();   // a funnel pair goes out together (r2 #1)
+  }catch(e){}
+}
+var SENT = [];   // times of recent hits, so a flush stays under ~4 a second
+function send(it){ it.names.forEach(function(n){ try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){} SENT.push(Date.now()); }); SENT = SENT.slice(-8); if(it.done) try{ it.done(); }catch(e){} }
+function drain(){
+  if(SENDING || !QUEUE.length) return;
+  if(!(window.goatcounter && window.goatcounter.count)){
+    if(GC_WAIT > 40){ QUEUE = []; return; }
+    GC_WAIT++; SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return;
+  }
+  if(!GC_READY) GC_READY = Date.now();
+  if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
+  SENDING = true; send(QUEUE.shift());
+  setTimeout(function(){ SENDING = false; drain(); }, 700);
+}
+/* leaving the page (Buy, closing the tab): send what is queued now; count.js uses sendBeacon, which survives the page going away */
+function flush(){ if(!(window.goatcounter && window.goatcounter.count)) return; var now = Date.now(), budget = 4 - SENT.filter(function(t){ return now - t < 1000; }).length;
+  while(QUEUE.length && QUEUE[0].names.length <= budget){ budget -= QUEUE[0].names.length; send(QUEUE.shift()); } }
+window.addEventListener('pagehide', flush);
+/* once per page load (in memory) */
+function trackOnce(name){ if(HUSH || ONCE[name]) return; ONCE[name] = 1; track(name); }
+/* once per browser, ever: the funnel counts people. Never on the example litter unless `any` (offer events: pro-view, buy-click ...).
+   The mark is written when the hit has gone out; the in-memory mark stops repeats when storage is blocked (r1 #6). */
+function trackFirst(name, any){
+  if(HUSH || (S && S.example && !any) || ONCE['f:' + name]) return;
+  var o = lsGet(ONCEKEY, {}); if(o[name]) return;
+  ONCE['f:' + name] = 1;
+  track(name, function(){ var x = lsGet(ONCEKEY, {}); x[name] = Date.now(); lsSet(ONCEKEY, x); });
+}
+
+/* Buy opens Whop in this tab: put the buy hit first so it is among those sent when the page goes away */
+function buyTrack(name){ var n0 = QUEUE.length; trackFirst(name, true); var mine = QUEUE.splice(n0); QUEUE = mine.concat(QUEUE); }
+
+/* ---------- state ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function blank(){ return {v: 1, litters: [], active: '', rules: clone(BBL.DEFAULT_RULES), who: '', example: false}; }
+function validRules(r){
+  var d = BBL.DEFAULT_RULES, out = {};
+  Object.keys(d).forEach(function(k){ var n = r && isFinite(+r[k]) && r[k] !== '' && r[k] !== null ? +r[k] : d[k]; out[k] = n; });
+  out.noGainH = Math.min(96, Math.max(6, out.noGainH)); out.dropPct = Math.min(50, Math.max(1, out.dropPct));
+  out.minGain = Math.min(30, Math.max(0, out.minGain)); out.noWeighH = Math.min(96, Math.max(0, out.noWeighH)); out.peeFeeds = Math.min(10, Math.max(0, Math.round(out.peeFeeds))); out.peeH = Math.min(72, Math.max(0, out.peeH)); out.poopH = Math.min(168, Math.max(0, out.poopH)); out.mlPerOz = Math.min(20, Math.max(1, out.mlPerOz));
+  return out;
+}
+function valid(st){
+  if(!st || typeof st !== 'object' || st.v !== 1 || !Array.isArray(st.litters)) return false;
+  st.rules = validRules(st.rules);
+  st.who = String(st.who || '').slice(0, 40);
+  st.example = !!st.example;
+  st.litters = st.litters.filter(function(l){ return l && typeof l === 'object' && typeof l.id === 'string'; }).slice(0, 200);
+  st.litters.forEach(function(l){
+    l.name = String(l.name || '').slice(0, 40); l.every = [2, 2.5, 3, 4, 5, 6].indexOf(+l.every) >= 0 ? +l.every : 3; l.started = +l.started || Date.now();
+    l.kittens = (Array.isArray(l.kittens) ? l.kittens : []).filter(function(k){ return k && typeof k.id === 'string'; }).slice(0, 20);
+    l.kittens.forEach(function(k){ k.name = String(k.name || '').slice(0, 30); if(!BBL.COLORS.some(function(c){ return c.k === k.color; })) k.color = 'grey';
+      k.sex = ['', 'f', 'm'].indexOf(k.sex) >= 0 ? k.sex : ''; k.age = k.age === '' || k.age == null || !isFinite(+k.age) ? '' : Math.max(0, Math.min(120, Math.round(+k.age))); k.ageAt = +k.ageAt || 0; k.gone = +k.gone || 0; if(!k.gone){ delete k.gone; delete k.goneWhy; } else k.goneWhy = String(k.goneWhy || '').slice(0, 40); });
+    var ids = {}; l.kittens.forEach(function(k){ ids[k.id] = 1; });
+    l.log = (Array.isArray(l.log) ? l.log : []).filter(function(e){ return e && typeof e === 'object' && typeof e.id === 'string' && ids[e.k] && isFinite(+e.t); }).slice(-20000);
+    l.log.forEach(function(e){ e.t = +e.t; ['before', 'after', 'ml'].forEach(function(f){ var n = BBL.num(e[f]); e[f] = n == null || n < 0 || n > 5000 ? null : n; });
+      e.pee = !!e.pee; e.poop = !!e.poop; e.stool = [''].concat(BBL.STOOLS).indexOf(e.stool) >= 0 ? e.stool : ''; e.note = String(e.note || '').slice(0, 200); e.kind = BBL.kindOf(e); delete e.weighOnly; });
+  });
+  if(!st.litters.some(function(l){ return l.id === st.active; })) st.active = st.litters.length ? st.litters[0].id : '';
+  return true;
+}
+var S = null, RAW = null, UNSAVED = false;
+function rawNow(){ try{ return localStorage.getItem(KEY); }catch(e){ return null; } }
+function save(){
+  if(S.example) return true;   // the example lives in memory only
+  var raw = JSON.stringify(S);
+  try{ localStorage.setItem(KEY, raw); RAW = raw; UNSAVED = false; $('saveWarn').hidden = true; return true; }
+  catch(e){ UNSAVED = true; $('saveWarn').hidden = false; trackOnce('save-failed'); return false; }
+}
+/* Another tab (or a phone tab woken from the background) may have saved after this one last read (r1 #2). Before anything here
+   changes the log, take the stored copy; this tab only keeps which litter it is showing. Erased elsewhere -> back to the example. */
+function fresh(){
+  if(UNSAVED) return false;
+  var raw = rawNow(); if(raw === RAW) return false;
+  if(raw === null){ RAW = null; if(S.example) return false; S = example(); return true; }
+  var st = null; try{ st = JSON.parse(raw); }catch(e){}
+  if(!valid(st) || !st.litters.length) return false;
+  var act = S.example ? st.active : S.active; S = st; RAW = raw;
+  if(S.litters.some(function(l){ return l.id === act; })) S.active = act;
+  return true;
+}
+function freshRender(){ if(fresh()) setTimeout(function(){ if(SH) return; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } }, 0); }
+function load(){
+  var raw = rawNow(), st = null; RAW = raw;
+  try{ st = JSON.parse(raw); }catch(e){}
+  if(valid(st) && st.litters.length){ S = st; return true; }
+  S = example(); return false;
+}
+function lit(){ for(var i = 0; i < S.litters.length; i++) if(S.litters[i].id === S.active) return S.litters[i]; return S.litters[0]; }
+function kitOf(l, id){ for(var i = 0; i < l.kittens.length; i++) if(l.kittens[i].id === id) return l.kittens[i]; return null; }
+function kName(k){ return k.name || BBL.colorOf(k.color).name; }
+
+/* the example litter: four kittens, last ~50 hours, relative to now so it always looks live */
+function example(){
+  var now = Date.now(), H = BBL.H, st = blank(); st.example = true;
+  var l = {id: 'ex', name: 'Pumpkin litter (example)', every: 3, started: now - 52 * H, kittens: [
+    {id: 'a', name: 'Biscuit', color: 'orange', sex: 'm', age: 9, ageAt: now - 52 * H},
+    {id: 'b', name: 'Olive', color: 'green', sex: 'f', age: 9, ageAt: now - 52 * H},
+    {id: 'c', name: 'Pepper', color: 'purple', sex: 'f', age: 9, ageAt: now - 52 * H},
+    {id: 'd', name: '', color: 'blue', sex: 'm', age: 9, ageAt: now - 52 * H}], log: []};
+  var base = {a: 182, b: 171, c: 160, d: 176}, gain = {a: 0.55, b: 0.5, c: 0, d: 0.45}, n = 0;
+  for(var t = now - 50 * H; t < now - 1.4 * H; t += 3 * H){
+    l.kittens.forEach(function(k, i){
+      var hrs = (t - (now - 50 * H)) / H, w = Math.round(base[k.id] + gain[k.id] * hrs + (k.id === 'c' && hrs > 26 ? -3 : 0) + ((n * 7 + i * 3) % 5) - 2);
+      var took = k.id === 'c' && hrs > 26 ? 4 : 6 + ((n + i) % 4);
+      var pee = !(k.id === 'd' && t > now - 8 * H);
+      l.log.push({id: 'e' + (n++) + k.id, k: k.id, t: t + i * 4 * 60e3, before: w, after: w + took, ml: null, pee: pee, poop: (n + i) % 3 === 0, stool: (n + i) % 3 === 0 ? 'soft' : '', note: '', kind: 'feed'});
+    });
+  }
+  st.litters = [l]; st.active = 'ex';
+  return st;
+}
+
+/* ---------- render ---------- */
+var NOW = Date.now(), DAYKEY = BBL.dayKey(Date.now()), FLAGGED = false;
+function renderAll(){
+  NOW = Date.now();
+  var l = lit();
+  $('exBar').hidden = !S.example;
+  $('hero').hidden = !S.example;
+  $('litName').textContent = l.name || 'Litter';
+  var pick = $('litPick');
+  if(S.litters.length > 1){ pick.hidden = false; pick.innerHTML = S.litters.map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === l.id ? ' selected' : '') + '>' + esc(x.name || 'Litter') + '</option>'; }).join(''); }
+  else pick.hidden = true;
+  renderTags(); renderDay(); renderChart(); renderSetup(); renderPro();
+}
+function renderTags(){
+  var l = lit(), due = null, h = '';
+  l.kittens.filter(function(k){ return !k.gone; }).forEach(function(k){
+    var c = BBL.colorOf(k.color), w = BBL.latestWeight(l, k.id, NOW), ch = BBL.change24(l, k.id, NOW, S.rules.noGainH);
+    var nd = BBL.nextDue(l, k.id), fl = BBL.flags(l, k.id, NOW, S.rules);
+    var feeds = BBL.entriesOf(l, k.id).filter(function(e){ return BBL.isFeed(e); });
+    var lastF = feeds.length ? feeds[feeds.length - 1] : null, today = BBL.daySummary(l, k, BBL.dayKey(NOW), S.rules, NOW);
+    if(nd != null && (due == null || nd < due)) due = nd;
+    var late = nd != null && NOW > nd + 15 * 60e3;
+    var chs = ch ? '<span class="ch ' + (fl.some(function(f){ return f.k === 'slow'; }) ? 'slow' : ch.g > 0 ? 'up' : ch.g < 0 ? 'dn' : 'flat') + '">' + (ch.g > 0 ? '+' : '') + esc(BBL.fmtG(ch.g)) + ' / ' + Math.round(ch.hours) + ' h</span>' : '';
+    h += '<button class="tag' + (late ? ' late' : '') + '" style="--c:' + c.hex + '" data-kit="' + esc(k.id) + '" aria-label="Log a feeding for ' + esc(kName(k)) + '">' +
+      '<div class="collar"></div><div class="in">' +
+      '<div class="nm">' + esc(kName(k)) + '</div><div class="sub">' + esc(c.name) + ' collar' + (k.sex ? ' · ' + (k.sex === 'f' ? 'girl' : 'boy') : '') + (BBL.ageDays(k, NOW) != null ? ' · ~' + BBL.ageDays(k, NOW) + ' days' : '') + '</div>' +
+      '<div class="wt num">' + (w ? esc(BBL.fmtG(w.g)) : '— g') + chs + '</div>' +
+      '<div class="fed' + (late ? ' late' : '') + '">' + (lastF ? 'Fed ' + esc(BBL.fmtAgo(NOW - lastF.t)) : 'Not fed yet') + (today.mlKnown ? ' · ' + esc(BBL.mlWords(today)) + ' today' : '') + '</div>' +
+      '</div>' + (fl.length ? '<div class="flags">' + fl.map(function(f){ return '<span class="flag' + (f.level === 'red' ? ' red' : '') + '">' + esc(f.text) + '</span>'; }).join('') + '</div>' : '') + '</button>';
+    if(fl.length && !S.example && !FLAGGED && !HUSH){ FLAGGED = true; trackFirst('flag-shown'); }
+  });
+  if(!l.kittens.some(function(k){ return !k.gone; })) h = '<div class="empty">No kittens on the feeding screen. Add them under "Kittens and rules".</div>';
+  $('tags').innerHTML = h;
+  var dl = $('dueLine');
+  if(due == null){ dl.innerHTML = 'Feeding every ' + l.every + ' h'; dl.className = 'due'; }
+  else { var late = NOW > due + 15 * 60e3; dl.className = 'due' + (late ? ' late' : '');
+    dl.innerHTML = 'Next feeding <b class="num">' + esc(BBL.fmtClock(due)) + '</b> (' + (due > NOW ? 'in ' + esc(BBL.fmtHours(due - NOW)) : esc(BBL.fmtHours(NOW - due)) + ' late') + ')'; }
+}
+function dayLabel(key){ var t = BBL.dayStart(key) + 12 * BBL.H, today = BBL.dayKey(Date.now()); if(key === today) return 'Today'; if(key === BBL.prevDay(today)) return 'Yesterday'; return new Date(t).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}); }
+function renderDay(){
+  var l = lit(), a = BBL.dayStart(DAYKEY), b = BBL.dayStart(BBL.nextDay(DAYKEY));
+  $('dLabel').textContent = dayLabel(DAYKEY); $('repDay').textContent = dayLabel(DAYKEY); $('mkRepD').hidden = DAYKEY >= BBL.prevDay(BBL.dayKey(Date.now()));
+  $('dNext').disabled = DAYKEY >= BBL.dayKey(Date.now());
+  var es = l.log.filter(function(e){ return e.t >= a && e.t < b; }).sort(function(x, y){ return y.t - x.t; });
+  if(!es.length){ $('dayLog').innerHTML = '<div class="empty">Nothing logged ' + (DAYKEY === BBL.dayKey(Date.now()) ? 'yet today. Tap a kitten above after each feeding.' : 'on this day.') + '</div>'; return; }
+  $('dayLog').innerHTML = '<div class="tblwrap"><table class="log"><thead><tr><th>Time</th><th>Kitten</th><th class="num">Before</th><th class="num hideS">After</th><th class="num">mL</th><th>Pee · poop</th><th class="hideS">Note</th></tr></thead><tbody>' +
+    es.map(function(e){ var k = kitOf(l, e.k) || {color: 'grey', name: '?'}, ml = BBL.intake(e);
+      return '<tr class="rowbtn" data-entry="' + esc(e.id) + '" tabindex="0" title="Tap to change"><td class="num">' + esc(BBL.fmtClock(e.t)) + '</td><td><span class="dot" style="--c:' + BBL.colorOf(k.color).hex + '"></span>' + esc(kName(k)) + '</td><td class="num">' + (e.before != null ? e.before : '') + '</td><td class="num hideS">' + (e.after != null ? e.after : '') + '</td><td class="num">' + (BBL.kindOf(e) === 'weigh' ? 'weigh-in' : BBL.kindOf(e) === 'potty' ? 'potty' : ml != null ? ml : '') + '</td><td>' + [e.pee ? 'pee' : '', e.poop ? 'poop' + (e.stool ? ' ' + esc(BBL.STOOL_WORD[e.stool] || e.stool) : '') : ''].filter(Boolean).join(' · ') + '</td><td class="hideS">' + esc(e.note) + '</td></tr>'; }).join('') +
+    '</tbody></table></div><p class="hint">Tap a row to fix it.</p>';
+}
+function renderChart(){
+  var l = lit(), from = -Infinity, series = [], lo = Infinity, hi = -Infinity, t0 = Infinity, t1 = -Infinity;
+  l.kittens.forEach(function(k){ var w = BBL.weights(l, k.id).filter(function(x){ return x.t >= from; }); if(w.length){ series.push({k: k, w: w}); w.forEach(function(x){ lo = Math.min(lo, x.g); hi = Math.max(hi, x.g); t0 = Math.min(t0, x.t); t1 = Math.max(t1, x.t); }); } });
+  $('chartNote').textContent = '';
+  if(!series.length){ $('chart').innerHTML = '<div class="empty">Weights show here once you log a weight before a feeding.</div>'; $('legend').innerHTML = ''; return; }
+  if(t1 - t0 < BBL.H) t1 = t0 + BBL.H; if(hi - lo < 20){ var mid = (hi + lo) / 2; lo = mid - 10; hi = mid + 10; }
+  var W = Math.round(Math.max(300, Math.min(640, ($('chart').clientWidth || 640)))), Hh = Math.round(W * 0.42), L = 46, R = 12, T = 12, B = 30, x = function(t){ return L + (t - t0) / (t1 - t0) * (W - L - R); }, y = function(g){ return T + (hi - g) / (hi - lo) * (Hh - T - B); };
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Weights over time">';
+  var step = Math.max(5, Math.ceil((hi - lo) / 5 / 5) * 5);
+  for(var g = Math.ceil(lo / step) * step; g <= hi; g += step) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g).toFixed(1) + '" y2="' + y(g).toFixed(1) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y(g) + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="var(--ink2)">' + g + '</text>';
+  for(var d = BBL.dayStart(BBL.nextDay(BBL.dayKey(t0))); d < t1; d = BBL.dayStart(BBL.nextDay(BBL.dayKey(d)))) svg += '<line x1="' + x(d).toFixed(1) + '" x2="' + x(d).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '" stroke="var(--line)" stroke-dasharray="3 4"/><text x="' + x(d).toFixed(1) + '" y="' + (Hh - 10) + '" text-anchor="middle" font-size="12" fill="var(--ink2)">' + esc(new Date(d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + '</text>';
+  series.forEach(function(s){ var c = BBL.colorOf(s.k.color).hex;
+    svg += '<polyline fill="none" stroke="var(--ink2)" stroke-opacity=".55" stroke-width="6" stroke-linejoin="round" points="' + s.w.map(function(p){ return x(p.t).toFixed(1) + ',' + y(p.g).toFixed(1); }).join(' ') + '"/>';
+    svg += '<polyline fill="none" stroke="' + c + '" stroke-width="3" stroke-linejoin="round" points="' + s.w.map(function(p){ return x(p.t).toFixed(1) + ',' + y(p.g).toFixed(1); }).join(' ') + '"/>';
+    s.w.forEach(function(p){ svg += '<circle cx="' + x(p.t).toFixed(1) + '" cy="' + y(p.g).toFixed(1) + '" r="3.5" fill="' + c + '" stroke="var(--panel)" stroke-width="1.5"/>'; }); });
+  svg += '<text x="4" y="' + (T + 4) + '" font-size="12" fill="var(--ink2)">g</text></svg>';
+  $('chart').innerHTML = svg;
+  $('legend').innerHTML = series.map(function(s){ return '<span><span class="dot" style="--c:' + BBL.colorOf(s.k.color).hex + '"></span>' + esc(kName(s.k)) + '</span>'; }).join('');
+}
+function renderSetup(){
+  var l = lit();
+  if(document.activeElement !== $('sLit')) $('sLit').value = l.name;
+  $('sEvery').value = String(l.every);
+  if(document.activeElement !== $('sWho')) $('sWho').value = S.who || '';
+  var r = S.rules; [['rNoGain', 'noGainH'], ['rDrop', 'dropPct'], ['rMinGain', 'minGain'], ['rNoWeigh', 'noWeighH'], ['rPeeF', 'peeFeeds'], ['rPeeH', 'peeH'], ['rPoopH', 'poopH'], ['rMl', 'mlPerOz']].forEach(function(p){ if(document.activeElement !== $(p[0])) $(p[0]).value = r[p[1]]; });
+  var act = document.activeElement, keep = act && act.dataset ? act.dataset.kname : null;
+  $('kids').innerHTML = l.kittens.map(function(k){
+    return '<div class="kid"><div class="r1"><span class="dot" style="--c:' + BBL.colorOf(k.color).hex + ';width:22px;height:22px"></span><input type="text" data-kname="' + esc(k.id) + '" value="' + esc(k.name) + '" placeholder="' + esc(BBL.colorOf(k.color).name) + ' (name it)" maxlength="30" aria-label="Kitten name">' +
+      '<select data-ksex="' + esc(k.id) + '" aria-label="Sex"><option value=""' + (k.sex ? '' : ' selected') + '>?</option><option value="f"' + (k.sex === 'f' ? ' selected' : '') + '>Girl</option><option value="m"' + (k.sex === 'm' ? ' selected' : '') + '>Boy</option></select>' +
+      '<input type="number" data-kage="' + esc(k.id) + '" value="' + esc(BBL.ageDays(k, NOW) == null ? '' : BBL.ageDays(k, NOW)) + '" min="0" max="120" placeholder="age" style="width:76px" aria-label="Age today in days">' +
+      (k.gone ? '<button class="btn small ghost" data-kback="' + esc(k.id) + '">Bring back</button>' : '<button class="btn small ghost" data-kgone="' + esc(k.id) + '" title="Adopted, back to the shelter, or passed: keeps its records">Moved on</button>') +
+      '<button class="btn small ghost" data-kdel="' + esc(k.id) + '" aria-label="Delete ' + esc(kName(k)) + '">✕</button></div>' + (k.gone ? '<div class="hint">Moved on ' + esc(new Date(k.gone).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + (k.goneWhy ? ' (' + esc(k.goneWhy) + ')' : '') + '. Its records stay in the log, the chart and the whole-stay report.</div>' : '') +
+      '<div class="swatches">' + BBL.COLORS.map(function(c){ return '<button class="sw" style="--c:' + c.hex + '" data-kcol="' + esc(k.id) + '" data-col="' + c.k + '" aria-pressed="' + (k.color === c.k) + '" aria-label="' + c.name + ' collar" title="' + c.name + '"></button>'; }).join('') + '</div></div>';
+  }).join('') + '<p class="hint" style="margin:0">Age is today\'s age in days (your rescue\'s estimate); it moves up by itself each day. "Moved on" takes a kitten off the feeding screen and keeps its records; ✕ deletes it and its records.</p>';
+  if(keep){ var el = document.querySelector('[data-kname="' + CSS.escape(keep) + '"]'); if(el){ el.focus(); var v = el.value; el.setSelectionRange(v.length, v.length); } }
+}
+
+/* ---------- feeding sheet ---------- */
+var SH = null;   // {kit, entry (existing id or null), kind, pee, poop, stool, dirty}
+function openSheet(kid, entryId, kind){
+  fresh();
+  var l = lit(), k = kitOf(l, kid); if(!k) return;
+  var e = entryId ? l.log.filter(function(x){ return x.id === entryId; })[0] : null, cont = false;
+  /* weighed the whole litter first, feeding now (r1 user #3, r2 #5): a feeding carries on this kitten's latest entry from the last hour
+     that is a weigh-in or a feeding with only a before-weight, if no feeding came after it */
+  if(!e && (kind || 'feed') === 'feed'){
+    var mine = BBL.entriesOf(l, kid).filter(function(x){ return x.t <= Date.now(); }), lastE = mine[mine.length - 1];
+    if(lastE && Date.now() - lastE.t < 60 * 60e3 && lastE.before != null && (BBL.kindOf(lastE) === 'weigh' || (BBL.kindOf(lastE) === 'feed' && lastE.after == null && lastE.ml == null))){ e = lastE; cont = true; }
+  }
+  SH = {lastCont: cont ? e.id : null, kit: kid, entry: e ? e.id : null, kind: cont ? 'feed' : e ? BBL.kindOf(e) : (kind || 'feed'), pee: e ? e.pee : false, poop: e ? e.poop : false, stool: e ? e.stool : '', dirty: false, cont: cont};
+  $('shCollar').style.background = BBL.colorOf(k.color).hex;
+  $('shName').textContent = kName(k) + (e && !cont ? ', ' + BBL.fmtClock(e.t) : '');
+  var w = BBL.latestWeight(l, kid, e ? e.t - 1 : Date.now());
+  $('shLast').textContent = cont ? 'Carrying on from the ' + BBL.fmtClock(e.t) + ' weigh-in (' + BBL.fmtG(e.before) + '). Add the weight after. Tap Potty only or Weigh-in only for a separate entry.' :
+    w ? 'Last weight ' + BBL.fmtG(w.g) + ' at ' + BBL.fmtClock(w.t) + (BBL.dayKey(w.t) !== BBL.dayKey(Date.now()) ? ' ' + new Date(w.t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : '') : 'First weight for ' + kName(k) + '.';
+  $('fBefore').value = e && e.before != null ? e.before : ''; $('fAfter').value = e && e.after != null ? e.after : ''; $('fMl').value = e && e.ml != null ? e.ml : '';
+  $('fNote').value = e ? e.note : '';
+  $('fTime').value = localInput(e ? e.t : Date.now());
+  $('fMore').open = !!(e && !cont && (e.ml != null || e.note));
+  $('kitBox').hidden = !(e && !cont);
+  if(e && !cont) $('fKit').innerHTML = l.kittens.map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === kid ? ' selected' : '') + '>' + esc(kName(x)) + ' (' + esc(BBL.colorOf(x.color).name) + ')</option>'; }).join('');
+  $('fDel').hidden = !e || cont; $('fSaveNext').hidden = !!e && !cont;
+  syncSheet();
+  $('scrim').hidden = false; $('sheet').hidden = false; document.body.classList.add('sheetOpen');
+  setTimeout(function(){ (cont ? $('fAfter') : $('fBefore')).focus(); }, 60);
+}
+function closeSheet(ask){
+  if(ask && SH && SH.dirty && !confirm('Discard what you typed for this kitten?')) return;
+  $('scrim').hidden = true; $('sheet').hidden = true; document.body.classList.remove('sheetOpen');
+  var k = SH && SH.kit; SH = null; var b = k && document.querySelector('[data-kit="' + CSS.escape(k) + '"]'); if(b) b.focus();
+}
+function localInput(t){ var d = new Date(t), p = function(n){ return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function parseLocal(v){ var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : null; }
+function syncSheet(){
+  var kind = SH.kind;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-kind]'), function(b){ b.setAttribute('aria-pressed', kind === b.dataset.kind ? 'true' : 'false'); });
+  $('fScale').hidden = kind === 'potty'; $('afterBox').hidden = kind !== 'feed'; $('mlBox').hidden = kind !== 'feed';
+  $('lBefore').textContent = kind === 'weigh' ? 'Weight (g)' : 'Weight before (g)';
+  $('fPee').setAttribute('aria-pressed', SH.pee ? 'true' : 'false'); $('fPoop').setAttribute('aria-pressed', SH.poop ? 'true' : 'false');
+  $('fStool').hidden = !SH.poop;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-stool]'), function(b){ b.setAttribute('aria-pressed', SH.stool === b.dataset.stool ? 'true' : 'false'); });
+  var b = BBL.num($('fBefore').value), a = BBL.num($('fAfter').value), ml = BBL.num($('fMl').value), warn = '';
+  var took = BBL.intake({kind: kind, before: b, after: a, ml: ml});
+  $('fTook').hidden = kind === 'potty';
+  $('fTook').innerHTML = kind === 'weigh' ? 'Weigh-in, no feeding' : took != null ? 'Took <b class="num">' + took + ' mL</b>' + (ml != null ? ' (typed)' : '') : 'Type the weight before and after, and it works out the mL.';
+  var l = lit(), w = BBL.latestWeight(l, SH.kit, Date.now()), body = b || (w && w.g);
+  if(kind === 'feed' && b != null && a != null && a < b && ml == null) warn = 'After is less than before. Swapped by mistake? <button class="chip" id="swapBA" type="button">Swap them</button>';
+  else if(kind !== 'potty' && b != null && w && !SH.entry && (b > w.g * 1.6 || b < w.g * 0.6)) warn = b + ' g is far from the last weight (' + BBL.fmtG(w.g) + '). Check the number.';
+  else if((b != null && (b < 40 || b > 3000)) || (a != null && kind === 'feed' && (a < 40 || a > 3000))) warn = 'That looks like an unusual kitten weight in grams. Check the scale is on grams.';
+  else if(took != null && body && took > body * 0.05) warn = took + ' mL is more than the usual stomach size for ' + BBL.fmtG(body) + ' (about 4 mL per 100 g, Maddie\'s Fund chart). Check the numbers.';
+  $('fWarn').innerHTML = warn; $('fWarn').hidden = !warn;
+}
+function saveSheet(next){
+  if(!SH) return;
+  fresh();
+  var l = lit(), kind = SH.kind, b = BBL.num($('fBefore').value), a = BBL.num($('fAfter').value), ml = BBL.num($('fMl').value);
+  if(kind === 'potty'){ b = a = ml = null; }
+  if(kind === 'weigh'){ if(b == null && a != null) b = a; a = ml = null; }
+  if(b == null && a == null && ml == null && !SH.pee && !SH.poop && !$('fNote').value.trim() && kind !== 'feed'){ say('Nothing to save yet: type a weight or tap pee or poop.'); return; }
+  if(kind === 'weigh' && b == null){ say('A weigh-in needs a weight.'); return; }
+  if(kind === 'feed' && b == null && a == null && ml == null && !SH.pee && !SH.poop && !$('fNote').value.trim() && !confirm('Log a feeding with nothing measured or ticked?')) return;   // r2 #2
+  var t = parseLocal($('fTime').value) || Date.now();
+  if(t > Date.now() + 5 * 60e3){ say('That time is in the future. Check the time.'); return; }
+  if([b, a, ml].some(function(x){ return x != null && (x < 0 || x > 5000); })){ say('A number is out of range. Weights are grams, up to 5000.'); return; }
+  if(!kitOf(l, SH.kit) || (SH.entry && !l.log.some(function(e){ return e.id === SH.entry; }))){ SH.dirty = false; closeSheet(); renderAll(); say('That kitten or entry was changed in another tab. Nothing saved.'); return; }
+  var was = SH.entry, kid = SH.kit;
+  if(was && !SH.cont && $('fKit').value && kitOf(l, $('fKit').value)) kid = $('fKit').value;   // moved to the right kitten
+  var rec = {id: was || uid(), k: kid, t: t, kind: kind, before: b, after: kind === 'feed' ? a : null, ml: kind === 'feed' ? ml : null, pee: SH.pee, poop: SH.poop, stool: SH.poop ? SH.stool : '', note: $('fNote').value.trim().slice(0, 200)};
+  if(was){ l.log = l.log.map(function(e){ return e.id === was ? rec : e; }); if(!S.example && !SH.cont) track('entry-edit'); }
+  else l.log.push(rec);
+  var stored = save(), fresh1 = !was || SH.cont;
+  DAYKEY = BBL.dayKey(t);
+  if(S.example) trackOnce('example-feed');
+  else if(fresh1){
+    if(kind === 'feed') trackFirst('feed-logged'); else if(kind === 'weigh') trackFirst('weigh-only'); else trackFirst('potty-only');
+    var feeds = l.log.filter(BBL.isFeed).length;
+    if(feeds >= 3) shareUse();
+    if(feeds >= 10) trackFirst('feeds-10');
+    if(BBL.days(l).length >= 2) trackFirst('day-2');
+  }
+  SH.dirty = false;
+  if(next && fresh1){
+    var live = l.kittens.filter(function(k){ return !k.gone; }), i = live.map(function(k){ return k.id; }).indexOf(SH.kit), nk = live[i + 1];
+    renderAll();
+    if(nk){ openSheet(nk.id, null, kind); if(stored) say('Saved ' + kName(kitOf(l, kid)) + '.'); return; }
+    closeSheet(); if(stored) say('Saved. That was the last kitten in the litter.'); return;
+  }
+  var msg = was && !SH.cont ? 'Changed.' : 'Saved.'; closeSheet(); renderAll(); if(stored) say(msg);
+}
+function delEntry(){
+  if(!SH || !SH.entry) return;
+  if(!confirm('Delete this entry?')) return;
+  fresh(); var l = lit(), id = SH.entry; l.log = l.log.filter(function(e){ return e.id !== id; }); var ok = save(); closeSheet(); renderAll(); if(ok) say('Deleted.');
+}
+
+/* ---------- daily sheet (picture + text) ---------- */
+var REP = null;
+function wrap(c, s, w){ var words = String(s).split(' '), lines = [], cur = ''; words.forEach(function(x){ var t = cur ? cur + ' ' + x : x; if(c.measureText(t).width > w && cur){ lines.push(cur); cur = x; } else cur = t; }); if(cur) lines.push(cur); return lines.map(function(x){ return clip(c, x, w); }); }
+function makeReport(dayKey){
+  fresh();
+  var l = lit(), key = dayKey || DAYKEY, now = Date.now(), kits = BBL.sheetKittens(l, key), rows = kits.map(function(k){ return BBL.daySummary(l, k, key, S.rules, now); });
+  var dpr = 2, W = 820, pad = 24, cols = [pad + 34, 250, 450, 640], F = '"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+  var cv = document.createElement('canvas'), c = cv.getContext('2d');
+  /* lay out first (flag and note lines wrap), then draw */
+  c.font = '700 15px ' + F;
+  rows.forEach(function(s){
+    s.flagLines = s.flags.length ? wrap(c, 'Check: ' + s.flags.map(function(f){ return f.text; }).join(' · '), W - pad - cols[0] - 8) : [];
+    c.font = '400 15px ' + F; s.noteLines = []; s.notes.forEach(function(n){ s.noteLines = s.noteLines.concat(wrap(c, BBL.fmtClock(n.t) + '  ' + n.note, W - pad - cols[0])); }); c.font = '700 15px ' + F;
+    var a0 = BBL.dayStart(key), b0 = BBL.dayStart(BBL.nextDay(key)), k0 = s.kit;
+    s.goneLine = k0.gone && k0.gone >= a0 && k0.gone < b0 ? 'Moved on at ' + BBL.fmtClock(k0.gone) + (k0.goneWhy ? ': ' + k0.goneWhy : '') : k0.gone && k0.gone < a0 ? 'Moved on earlier' : '';
+    s.h = 74 + (s.goneLine ? 24 : 0) + s.flagLines.length * 24 + (s.flagLines.length ? 4 : 0) + s.noteLines.length * 22;
+  });
+  var Ht = 128 + rows.reduce(function(a, s){ return a + s.h; }, 0) + 74 + (rows.length ? 0 : 40);
+  cv.width = W * dpr; cv.height = Ht * dpr; c = cv.getContext('2d'); c.scale(dpr, dpr);
+  c.fillStyle = '#fffaf2'; c.fillRect(0, 0, W, Ht);
+  c.fillStyle = '#b8430e'; c.fillRect(0, 0, W, 8);
+  c.fillStyle = '#2b1d14'; c.font = '700 26px ' + F; c.fillText(clip(c, (l.name || 'Litter') + (S.who ? '  ·  ' + S.who : ''), W - 2 * pad), pad, 46);
+  var dstr = new Date(BBL.dayStart(key) + 12 * BBL.H).toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
+  var soFar = key === BBL.dayKey(now);
+  c.font = (soFar ? '700' : '400') + ' 17px ' + F; c.fillText(dstr + (soFar ? '  ·  so far, as of ' + BBL.fmtClock(now) : '  ·  whole day'), pad, 72);
+  c.font = '700 14px ' + F; c.fillStyle = '#4d3a2c';
+  ['Kitten', 'Weight (latest that day)', 'Feedings · mL', 'Pee · poop'].forEach(function(h, i){ c.fillText(h, cols[i] - (i === 0 ? 34 : 0), 108); });
+  c.fillRect(pad, 116, W - 2 * pad, 2);
+  var yy = 118;
+  if(!rows.length){ c.font = '400 17px ' + F; c.fillText('No kittens in this litter.', cols[0], yy + 30); }
+  rows.forEach(function(s){
+    var k = s.kit, top = yy;
+    c.fillStyle = BBL.colorOf(k.color).hex; c.beginPath(); c.arc(pad + 12, top + 30, 11, 0, Math.PI * 2); c.fill(); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = '#2b1d14'; c.font = '700 20px ' + F; c.fillText(clip(c, kName(k), cols[1] - cols[0] - 10), cols[0], top + 30);
+    c.font = '400 14px ' + F; c.fillStyle = '#4d3a2c'; c.fillText(clip(c, BBL.colorOf(k.color).name + (k.sex ? ', ' + (k.sex === 'f' ? 'F' : 'M') : '') + (s.age != null ? ', ~' + s.age + ' d' : ''), cols[1] - cols[0] - 10), cols[0], top + 52);
+    c.fillStyle = '#2b1d14'; c.font = '700 20px ' + F; c.fillText(s.last ? BBL.fmtG(s.last.g) : '—', cols[1], top + 30);
+    if(s.last){ c.font = '400 14px ' + F; c.fillStyle = '#4d3a2c'; var wx = cols[1] + c.measureText('').width; c.font = '700 20px ' + F; wx = cols[1] + c.measureText(BBL.fmtG(s.last.g)).width + 6; c.font = '400 14px ' + F; c.fillText('at ' + BBL.fmtClock(s.last.t), wx, top + 30); }
+    if(s.change){ c.font = '700 15px ' + F; c.fillStyle = s.flags.some(function(f){ return f.k === 'slow'; }) ? '#7a4b00' : s.change.g > 0 ? '#1f7a3f' : s.change.g < 0 ? '#a3161d' : '#7a4b00'; c.fillText(clip(c, BBL.fmtChange(s.change), cols[2] - cols[1] - 10), cols[1], top + 52); }
+    c.fillStyle = '#2b1d14'; c.font = '700 20px ' + F; c.fillText(s.feeds + (s.mlKnown ? ' · ' + s.ml + ' mL' : ''), cols[2], top + 30);
+    c.font = '400 14px ' + F; c.fillStyle = '#4d3a2c';
+    if(s.mlKnown && s.mlKnown < s.feeds) c.fillText(s.mlKnown + ' of ' + s.feeds + ' measured', cols[2], top + 52);
+    else if(s.guide && s.guideFair) c.fillText('guide ~' + s.guide + ' mL' + (soFar ? ' by now' : '/day'), cols[2], top + 52);
+    c.fillStyle = '#2b1d14'; c.font = '700 20px ' + F; c.fillText(s.pee + ' · ' + s.poop, cols[3], top + 30);
+    var st = BBL.stoolWords(s); if(st.length){ c.font = (s.stools.blood ? '700' : '400') + ' 14px ' + F; c.fillStyle = s.stools.blood || s.stools.runny || s.stools.other ? '#a3161d' : '#4d3a2c'; c.fillText(clip(c, st.join(', '), W - pad - cols[3]), cols[3], top + 52); }
+    var fy = top + 74;
+    if(s.goneLine){ c.font = '700 15px ' + F; c.fillStyle = '#4d3a2c'; c.fillText(clip(c, s.goneLine, W - pad - cols[0]), cols[0], fy); fy += 24; }
+    if(s.flagLines.length){ var red = s.flags.some(function(f){ return f.level === 'red'; }); c.fillStyle = red ? '#ffd9d6' : '#ffe7ad'; c.fillRect(cols[0] - 4, fy - 17, W - pad - cols[0] + 4, s.flagLines.length * 24); c.fillStyle = red ? '#a3161d' : '#7a4b00'; c.font = '700 15px ' + F; s.flagLines.forEach(function(x){ c.fillText(x, cols[0], fy); fy += 24; }); fy += 4; }
+    c.font = '400 15px ' + F; c.fillStyle = '#2b1d14';
+    s.noteLines.forEach(function(x){ c.fillText(x, cols[0], fy); fy += 22; });
+    yy = top + s.h; c.fillStyle = '#dcc9b1'; c.fillRect(pad, yy - 1, W - 2 * pad, 1);
+  });
+  c.fillStyle = '#4d3a2c'; c.font = '400 14px ' + F; c.fillText(clip(c, 'Grams, weighed before feeding; change is against the weight about 24 h earlier.', W - 2 * pad), pad, Ht - 42);
+  c.font = '700 14px ' + F; c.fillText('Made with Bottle Baby Log · samsbench.com/bottle-baby-log', pad, Ht - 20);
+  var fn = ((l.name || 'litter') + (S.who ? '-' + S.who : '')).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50) || 'litter';
+  REP = {key: key, text: BBL.dayText(l, key, S.rules, now, S.who), name: fn + '-' + key + '.png', canvas: cv};
+  $('repImg').src = cv.toDataURL('image/png'); $('repText').value = REP.text; $('repOut').hidden = false;
+  if(S.example) trackOnce('example-report'); else { trackFirst('report-made'); shareUse(); }
+}
+function clip(c, s, w){ s = String(s); if(c.measureText(s).width <= w) return s; while(s.length > 1 && c.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
+function repBlob(){ return new Promise(function(res){ REP.canvas.toBlob(function(b){ res(b); }, 'image/png'); }); }
+function sent(){ if(!S.example) trackFirst('report-sent'); }
+function shareRep(){
+  if(!REP) return;
+  repBlob().then(function(b){
+    var f = null; try{ f = new File([b], REP.name, {type: 'image/png'}); }catch(e){}
+    if(f && navigator.canShare && navigator.canShare({files: [f]})){
+      navigator.share({files: [f], title: REP.name, text: REP.text}).then(function(){ sent(); }, function(){});
+    } else { download(b, REP.name); copy(REP.text, 'Picture saved and the text copied. Attach the picture or paste the text.'); sent(); }
+  });
+}
+function download(blob, name){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function copy(txt, msg){
+  var done = function(){ say(msg); }, fall = function(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ say('Copy did not work here. Select the text and copy it.'); } ta.remove(); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fall); else fall();
+}
+
+/* ---------- whole stay (Pro) ---------- */
+function stayReport(){
+  fresh(); var l = lit(), ds = BBL.days(l); if(!ds.length){ say('Nothing logged yet.'); return; }
+  var h = '<h2>' + esc(l.name || 'Litter') + (S.who ? ' · ' + esc(S.who) : '') + '</h2><p>' + esc(new Date(BBL.dayStart(ds[0]) + 12 * BBL.H).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + ' to ' + esc(new Date(BBL.dayStart(ds[ds.length - 1]) + 12 * BBL.H).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + '. Weights in grams: the last weight of each day, taken before a feeding; change is against the weight about 24 hours earlier.</p>';
+  h += '<div>' + $('chart').innerHTML + '</div>';
+  l.kittens.forEach(function(k){
+    h += '<h2>' + esc(kName(k)) + ' (' + esc(BBL.colorOf(k.color).name) + ' collar)</h2><table><thead><tr><th>Day</th><th>Age</th><th>Weight</th><th>Change</th><th>Feedings</th><th>mL</th><th>Pee</th><th>Poop</th><th>Notes</th></tr></thead><tbody>' +
+      ds.map(function(key){ var s = BBL.daySummary(l, k, key, S.rules, Date.now());
+        return '<tr><td>' + esc(new Date(BBL.dayStart(key) + 12 * BBL.H).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + '</td><td>' + (s.age != null ? s.age : '') + '</td><td>' + (s.last ? s.last.g + ' (' + esc(BBL.fmtClock(s.last.t)) + ')' : '') + '</td><td>' + esc(s.change ? BBL.fmtChange(s.change) : '') + '</td><td>' + s.feeds + '</td><td>' + esc(BBL.mlWords(s)) + '</td><td>' + s.pee + '</td><td>' + s.poop + (Object.keys(s.stools).filter(function(x){ return x !== 'logged'; }).length ? ' (' + esc(BBL.stoolWords(s).join(', ')) + ')' : '') + '</td><td>' + esc(s.notes.map(function(n){ return n.note; }).join('; ')) + '</td></tr>'; }).join('') + '</tbody></table>';
+  });
+  $('printArea').innerHTML = h; if(!S.example) trackFirst('stay-report');
+  setTimeout(function(){ window.print(); }, 50);
+}
+function csvOut(){
+  if(!isPro()){ proGate('The CSV'); return; }
+  var l = lit(); download(new Blob([BBL.csv(l)], {type: 'text/csv'}), (l.name || 'litter').replace(/[^A-Za-z0-9-]+/g, '-').toLowerCase() + '-' + BBL.dayKey(Date.now()) + '.csv'); track('csv');
+}
+
+/* ---------- litters ---------- */
+function startOwn(){ $('startBox').hidden = false; $('startBox').scrollIntoView({behavior: 'smooth'}); setTimeout(function(){ $('nLit').focus(); }, 300); }
+function createLitter(){
+  if(!S.example && S.litters.length && !isPro()){ $('startBox').hidden = true; renderAll(); proGate('A second litter'); return; }   // another tab already started one (r2b #11)
+  var n = +$('nCount').value || 1, now = Date.now(), cols = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink', 'teal'];
+  var l = {id: uid(), name: $('nLit').value.trim().slice(0, 40) || 'My litter', every: +$('nEvery').value || 3, started: now, kittens: [], log: []};
+  for(var i = 0; i < n; i++) l.kittens.push({id: uid() + i, name: '', color: cols[i % cols.length], sex: '', age: '', ageAt: 0});
+  if(S.example){ var keepRules = S.rules, keepWho = S.who; S = blank(); S.rules = keepRules; S.who = keepWho; }
+  S.litters.push(l); S.active = l.id; save();
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}   // ask the browser not to clear the log (r1 user #15)
+  $('startBox').hidden = true; DAYKEY = BBL.dayKey(now); REP = null; $('repOut').hidden = true;
+  trackFirst('tool-start');
+  renderAll(); $('litterBox').scrollIntoView({behavior: 'smooth'});
+  say('Started. Tip: add this page to your home screen so the log is one tap away.');
+}
+function newLitter(){
+  if(S.example){ startOwn(); return; }
+  if(!isPro() && S.litters.length >= 1){
+    trackFirst('litter-2');
+    if(confirm('Free keeps one litter. Pro keeps several, and past ones.\n\nOK = clear this litter and start a new one. Print its whole-stay report or download a backup first if you want to keep it.\nCancel = see Pro.')){
+      if(!confirm('Erase ' + (lit().name || 'this litter') + ' and its whole log?')) return;
+      var gone = lit().id; S.litters = S.litters.filter(function(x){ return x.id !== gone; });   // only this litter (r1 #3)
+      if(S.litters.length){ S.active = S.litters[0].id; save(); }
+      else { try{ localStorage.removeItem(KEY); }catch(x){} RAW = null; var keep = {rules: S.rules, who: S.who}; S = example(); S.rules = keep.rules; S.who = keep.who; }
+      REP = null; $('repOut').hidden = true; renderAll(); startOwn(); return;
+    }
+    proGate('More than one litter'); return;
+  }
+  startOwn();
+}
+
+/* ---------- pro ---------- */
+var PRO = lsGet(PROKEY, null) || {};
+if(typeof PRO !== 'object' || (PRO.email && typeof PRO.email !== 'string') || (PRO.gift && typeof PRO.gift !== 'string')) PRO = {};
+function isPro(){ return !!(PRO && (PRO.email || PRO.gift)); }
+function affCode(){
+  var a = ''; try{ a = (new URLSearchParams(location.search).get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if(a) lsSet('kt.aff', {a: a, t: Date.now()}); else { var s = lsGet('kt.aff', null); if(s && s.a && Date.now() - s.t < 60 * 864e5) a = String(s.a).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); } }catch(e){}
+  return a;
+}
+function buyUrl(){ var a = affCode(); return a ? CHECKOUT_PLAN + '?a=' + encodeURIComponent(a) : CHECKOUT_HOME; }
+function renderPro(){
+  $('buyOnce').href = buyUrl(); $('buyMonth').href = CHECKOUT_MONTH; $('pOnce').textContent = PRICE; $('pMonth').textContent = PRICE_MONTH;
+  if(isPro()){
+    $('proBuy').hidden = true;
+    $('proState').innerHTML = '<p class="ok">Pro is on in this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Thank you.</p><p>On another phone, enter the same email or code there.</p>';
+  } else {
+    $('proBuy').hidden = false;
+    $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
+  }
+}
+function proGate(why){ trackFirst('pro-limit', true); say(why + ' is part of Pro.'); $('proSec').scrollIntoView({behavior: 'smooth'}); }
+function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
+var unlocking = false;
+function unlock(){
+  var v = $('proKey').value.trim(), msg = $('proMsg');
+  if(unlocking) return;
+  if(!v){ msg.innerHTML = '<span class="err">Type the email you paid with, or your gift code.</span>'; return; }
+  if(v.indexOf('@') < 0){
+    if(!window.crypto || !crypto.subtle){ msg.innerHTML = '<span class="err">This browser can\'t check codes. Try another browser.</span>'; return; }
+    unlocking = true; msg.textContent = 'Checking…';
+    sha256hex(v.toUpperCase().replace(/\s+/g, '')).then(function(hx){ return giftAsk(hx).then(function(ok){ unlocking = false;
+      if(ok){ PRO = {gift: hx.slice(0, 12)}; lsSet(PROKEY, PRO); trackFirst('pro-gift', true); track('gift-' + hx.slice(0, 8)); msg.textContent = ''; renderAll(); say('Pro unlocked. Enjoy!'); }
+      else msg.innerHTML = '<span class="err">That code didn\'t match. Check the email it came in, or use the email you paid with.</span>'; }); })
+      .catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t check that code right now. It may be fine: wait a few minutes and try again.</span>'; });
+    return;
+  }
+  unlocking = true; msg.textContent = 'Checking…';
+  fetch(VERIFY_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({app: APP_KEY, email: v})})
+    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(j){
+      unlocking = false;
+      if(j && j.ok && j.valid){ PRO = {email: v.toLowerCase(), checked: Date.now()}; lsSet(PROKEY, PRO); trackFirst('pro-unlocked', true); msg.textContent = ''; renderAll(); say('Pro unlocked. Thank you!'); }
+      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
+      else throw new Error('bad reply');
+    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
+}
+/* a monthly plan that was cancelled stops being Pro: email unlocks are re-checked once a week; a failed check keeps Pro */
+function recheckPro(){
+  if(!PRO.email || Date.now() - (+PRO.checked || 0) < 7 * 864e5) return;
+  fetch(VERIFY_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({app: APP_KEY, email: PRO.email})})
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(!j || !j.ok) return;
+      if(j.valid){ PRO.checked = Date.now(); lsSet(PROKEY, PRO); }
+      else { PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderAll(); }
+    }).catch(function(){});
+}
+
+/* ---------- backup ---------- */
+function backup(){
+  if(S.example){ say('This is the example. Start your own litter first.'); return; }
+  download(new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'}), 'bottle-baby-log-backup-' + BBL.dayKey(Date.now()) + '.json'); track('backup');
+}
+function restore(file){
+  var rd = new FileReader();
+  rd.onload = function(){
+    var st = null; try{ st = JSON.parse(rd.result); }catch(e){}
+    if(!valid(st) || !st.litters.length){ say('That file isn\'t a Bottle Baby Log backup.'); return; }
+    if(!S.example && S.litters.some(function(l){ return l.log.length; }) && !confirm('Replace what is here with the backup? The log here now will be gone.')) return;
+    var old = S; S = st; S.example = false;
+    try{ renderAll(); }catch(e){ S = old; renderAll(); say('That backup could not be shown, so nothing was changed.'); return; }
+    save(); say('Backup restored: ' + S.litters.length + ' litter' + (S.litters.length === 1 ? '' : 's') + '.'); track('restore');
+  };
+  rd.readAsText(file);
+}
+function shareLink(){ var own = viasSeen().filter(function(v){ return CODE_RE.test(v); }); return own.length ? SITE + '?via=' + own[own.length - 1] + '-s' : SITE; }
+
+/* ---------- misc ---------- */
+var toastT = 0;
+function say(m){ var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ t.style.display = 'none'; }, 3600); }
+function theme(night){ document.documentElement.setAttribute('data-theme', night ? 'night' : 'day'); $('nightBtn').setAttribute('aria-pressed', night ? 'true' : 'false'); $('nightBtn').textContent = night ? 'Day screen' : 'Night screen';
+  var m = document.querySelector('meta[name=theme-color]'); if(m) m.content = night ? '#16110d' : '#f6efe4'; }
+function kitEdit(){ if(!S.example) trackFirst('tool-start'); save(); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target.closest('button,a,tr[data-entry]'); if(!t) return;
+  if(t.dataset.kit){ openSheet(t.dataset.kit); return; }
+  if(t.dataset.entry){ var en = lit().log.filter(function(x){ return x.id === t.dataset.entry; })[0]; if(en) openSheet(en.k, en.id); return; }
+  if(t.id === 'swapBA'){ var b = $('fBefore').value; $('fBefore').value = $('fAfter').value; $('fAfter').value = b; syncSheet(); return; }
+  if(t.dataset.kind && SH){
+    if(SH.cont && t.dataset.kind !== 'feed'){   // carrying on a feeding: another kind is a new entry, the earlier one stays (r2 #1)
+      SH.entry = null; SH.cont = false; SH.pee = SH.poop = false; SH.stool = ''; $('fBefore').value = ''; $('fAfter').value = ''; $('fMl').value = ''; $('fNote').value = ''; $('fTime').value = localInput(Date.now());   // a new entry is now (r2b #2)
+      $('shLast').textContent = 'New ' + (t.dataset.kind === 'potty' ? 'potty' : 'weigh-in') + ' entry; the ' + BBL.fmtClock(lit().log.filter(function(x){ return x.id === SH.lastCont; }).concat([{t: Date.now()}])[0].t) + ' entry stays as it is.';
+    }
+    if(SH.cont && t.dataset.kind === 'feed') return;
+    if(SH.lastCont && !SH.entry && t.dataset.kind === 'feed'){ var kk = SH.kit; SH.dirty = false; closeSheet(); openSheet(kk, null, 'feed'); return; }   // back to Feeding: carry on the earlier entry again
+    SH.kind = t.dataset.kind; SH.dirty = true; syncSheet(); return; }
+  if(t.id === 'fPee'){ SH.pee = !SH.pee; SH.dirty = true; syncSheet(); return; }
+  if(t.id === 'fPoop'){ SH.dirty = true; SH.poop = !SH.poop; if(!SH.poop) SH.stool = ''; syncSheet(); return; }
+  if(t.dataset.stool){ SH.stool = SH.stool === t.dataset.stool ? '' : t.dataset.stool; SH.dirty = true; syncSheet(); return; }
+  if(t.id === 'fSave'){ saveSheet(false); return; }
+  if(t.id === 'fSaveNext'){ saveSheet(true); return; }
+  if(t.id === 'fDel'){ delEntry(); return; }
+  if(t.id === 'shClose'){ closeSheet(true); return; }
+  if(t.id === 'startOwn'){ startOwn(); return; }
+  if(t.id === 'nGo'){ createLitter(); return; }
+  if(t.id === 'nCancel'){ $('startBox').hidden = true; return; }
+  if(t.id === 'dPrev'){ DAYKEY = BBL.prevDay(DAYKEY); REP = null; $('repOut').hidden = true; renderDay(); return; }
+  if(t.id === 'dNext'){ if(DAYKEY < BBL.dayKey(Date.now())){ DAYKEY = BBL.nextDay(DAYKEY); REP = null; $('repOut').hidden = true; renderDay(); } return; }
+  if(t.id === 'mkRep'){ makeReport(BBL.dayKey(Date.now())); return; }
+  if(t.id === 'mkRepD'){ makeReport(DAYKEY); return; }
+  if(t.id === 'mkRepY'){ var yk = BBL.prevDay(BBL.dayKey(Date.now())); DAYKEY = yk; renderDay(); makeReport(yk); return; }
+  if(t.id === 'repShare'){ shareRep(); return; }
+  if(t.id === 'repSave'){ if(REP) repBlob().then(function(b){ download(b, REP.name); sent(); }); return; }
+  if(t.id === 'repCopy'){ if(REP){ copy(REP.text, 'Copied. Paste it into a text or email.'); sent(); } return; }
+  if(t.dataset.kcol){ var k = kitOf(lit(), t.dataset.kcol); if(k){ k.color = t.dataset.col; kitEdit(); renderAll(); } return; }
+  if(t.dataset.kdel){ var l = lit(), kd = kitOf(l, t.dataset.kdel); if(!kd) return; var nlog = l.log.filter(function(x){ return x.k === kd.id; }).length;
+    if(confirm('Remove ' + kName(kd) + (nlog ? ' and ' + nlog + ' log entries' : '') + '?')){ l.kittens = l.kittens.filter(function(x){ return x.id !== kd.id; }); l.log = l.log.filter(function(x){ return x.k !== kd.id; }); kitEdit(); renderAll(); } return; }
+  if(t.dataset.kgone){ var kg = kitOf(lit(), t.dataset.kgone); if(kg){ var why = prompt('Why did ' + kName(kg) + ' move on? (adopted, back to the shelter, passed, other; optional)', ''); if(why === null) return; kg.goneWhy = String(why).trim().slice(0, 40); kg.gone = Date.now(); kitEdit(); trackFirst('moved-on'); renderAll(); say(kName(kg) + ' is off the feeding screen; records kept.'); } return; }
+  if(t.dataset.kback){ var kb = kitOf(lit(), t.dataset.kback); if(kb){ delete kb.gone; delete kb.goneWhy; kitEdit(); renderAll(); } return; }
+  if(t.id === 'addKid'){ var l2 = lit(); if(l2.kittens.length >= 20){ say('20 kittens is the most in one litter.'); return; } var used = l2.kittens.map(function(x){ return x.color; }), free = BBL.COLORS.filter(function(c){ return used.indexOf(c.k) < 0; })[0] || BBL.COLORS[0];
+    l2.kittens.push({id: uid(), name: '', color: free.k, sex: '', age: '', ageAt: 0}); kitEdit(); renderAll(); return; }
+  if(t.id === 'newLit'){ newLitter(); return; }
+  if(t.id === 'csvBtn'){ csvOut(); return; }
+  if(t.id === 'stayBtn'){ stayReport(); return; }
+  if(t.id === 'bBackup'){ backup(); return; }
+  if(t.id === 'bWipe'){ if(confirm('Erase every litter and log saved in this browser?')){ try{ localStorage.removeItem(KEY); }catch(x){} S = example(); DAYKEY = BBL.dayKey(Date.now()); renderAll(); say('Erased.'); } return; }
+  if(t.id === 'bShare'){ copy(shareLink(), 'Link copied. Paste it into a message to another foster.'); trackFirst('share-copy', true); return; }
+  if(t.id === 'btnUnlock'){ unlock(); return; }
+  if(t.id === 'buyOnce'){ buyTrack('buy-click'); return; }
+  if(t.id === 'buyMonth'){ buyTrack('buy-month'); return; }
+  if(t.id === 'nightBtn'){ var night = document.documentElement.getAttribute('data-theme') !== 'night'; theme(night); lsSet(THEMEKEY, night ? 'night' : 'day'); if(night) trackOnce('night-on'); return; }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && SH){ closeSheet(true); return; }
+  if(e.key === 'Tab' && SH){ var f = Array.prototype.filter.call($('sheet').querySelectorAll('button,input,select,summary,[tabindex]'), function(x){ return x.offsetParent !== null && !x.disabled; });   // keep focus in the sheet
+    if(f.length){ var i = f.indexOf(document.activeElement); if(e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); } else if(!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); } } }
+  if(e.key === 'Enter' && e.target.dataset && e.target.dataset.entry){ var en = lit().log.filter(function(x){ return x.id === e.target.dataset.entry; })[0]; if(en) openSheet(en.k, en.id); return; }
+  if(e.key === 'Enter' && SH && (e.target.id === 'fBefore' || e.target.id === 'fAfter')){ e.preventDefault(); if(e.target.id === 'fBefore' && SH.kind === 'feed') $('fAfter').focus(); else $('fPee').focus(); return; }
+  if(e.key === 'Enter' && e.target.id === 'proKey') unlock();
+});
+$('scrim').addEventListener('click', function(){ closeSheet(true); });
+['fBefore', 'fAfter', 'fMl', 'fNote', 'fTime', 'fKit'].forEach(function(id){ $(id).addEventListener('input', function(){ if(SH){ SH.dirty = true; syncSheet(); } }); $(id).addEventListener('change', function(){ if(SH) syncSheet(); }); });
+document.addEventListener('input', function(e){
+  var t = e.target, l = lit();
+  if(t.id === 'sLit'){ l.name = t.value.slice(0, 40); $('litName').textContent = l.name || 'Litter'; kitEdit(); return; }
+  if(t.id === 'sWho'){ S.who = t.value.slice(0, 40); save(); return; }
+  if(t.dataset.kname){ var k = kitOf(l, t.dataset.kname); if(k){ k.name = t.value.slice(0, 30); kitEdit(); renderTags(); } return; }
+  var map = {rNoGain: 'noGainH', rDrop: 'dropPct', rMinGain: 'minGain', rNoWeigh: 'noWeighH', rPeeF: 'peeFeeds', rPeeH: 'peeH', rPoopH: 'poopH', rMl: 'mlPerOz'};
+  if(map[t.id]){ if(t.value === '' || !isFinite(+t.value)) return; var r = clone(S.rules); r[map[t.id]] = +t.value; S.rules = validRules(r); save(); renderTags(); return; }
+});
+document.addEventListener('change', function(e){
+  var t = e.target, l = lit();
+  if(t.id === 'litPick'){ S.active = t.value; save(); REP = null; $('repOut').hidden = true; renderAll(); return; }
+  if(t.id === 'sEvery'){ l.every = +t.value || 3; kitEdit(); later(renderTags); return; }
+  if(t.dataset.ksex){ var k = kitOf(l, t.dataset.ksex); if(k){ k.sex = t.value; kitEdit(); later(renderTags); } return; }
+  if(t.dataset.kage){ var k2 = kitOf(l, t.dataset.kage); if(k2){ var v = t.value === '' ? '' : Math.max(0, Math.min(120, Math.round(+t.value))); k2.age = v; k2.ageAt = v === '' ? 0 : Date.now(); kitEdit(); later(function(){ renderTags(); renderSetup(); }); } return; }
+  if(t.id === 'restoreFile' && t.files && t.files[0]){ restore(t.files[0]); t.value = ''; return; }
+  var map = {rNoGain: 1, rDrop: 1, rMinGain: 1, rNoWeigh: 1, rPeeF: 1, rPeeH: 1, rPoopH: 1, rMl: 1};
+  if(map[t.id]) later(renderSetup);
+});
+/* another tab saved: take its copy (nothing open in the sheet), so an old copy never overwrites it */
+/* Another tab saved, or this tab comes back from the background: take the stored copy (r1 #2). While the sheet is open, saving takes it then. */
+var REDRAW = false;   // another tab's data came in while a box was being typed in: redraw when it is left (r2b #5)
+function adoptNow(){ if(SH) return; var a = document.activeElement; if(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && !$('sheet').contains(a)){ if(fresh()) REDRAW = true; return; } if(fresh()){ HUSH = true; try{ renderAll(); }finally{ HUSH = false; } } }
+document.addEventListener('focusout', function(){ setTimeout(function(){ if(!REDRAW || SH) return; var a = document.activeElement; if(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return; REDRAW = false; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } }, 0); });
+window.addEventListener('storage', function(e){
+  if(e.key === KEY || e.key === null) adoptNow();
+  if(e.key === PROKEY || e.key === null){ PRO = lsGet(PROKEY, null) || {}; HUSH = true; try{ renderPro(); renderChart(); }finally{ HUSH = false; } }
+});
+window.addEventListener('pageshow', function(e){ if(e.persisted) adoptNow(); });
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ adoptNow(); tick(); } });
+/* before anything here changes the log, take what another tab saved */
+['click', 'input', 'change'].forEach(function(n){ window.addEventListener(n, function(e){ if(!SH && e.target && e.target.closest && !e.target.closest('#sheet')) freshRender(); }, true); });
+/* a redraw between pressing and releasing a button eats the click (r1 user #19): redraws asked for during a press wait for the release */
+var PRESSED = false, LATER = null;
+function later(fn){ if(PRESSED) LATER = fn; else fn(); }
+window.addEventListener('pointerdown', function(){ PRESSED = true; }, true);
+['click', 'pointercancel'].forEach(function(n){ window.addEventListener(n, function(){ setTimeout(function(){ PRESSED = false; if(LATER){ var f = LATER; LATER = null; f(); } }, 0); }, true); });
+window.addEventListener('pointerup', function(){ setTimeout(function(){ if(PRESSED){ PRESSED = false; if(LATER){ var f = LATER; LATER = null; f(); } } }, 400); }, true);
+/* the clock moves: redraw once a minute; past midnight the log follows to the new day if it was showing today (r1 #10) */
+var TODAY = BBL.dayKey(Date.now());
+function tick(){
+  var tk = BBL.dayKey(Date.now()); if(tk !== TODAY){ if(DAYKEY === TODAY){ DAYKEY = tk; REP = null; $('repOut').hidden = true; } TODAY = tk; if(!SH){ HUSH = true; try{ renderDay(); }finally{ HUSH = false; } } }
+  var a = document.activeElement; if(SH || PRESSED || (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) return;
+  HUSH = true; try{ NOW = Date.now(); renderTags(); }finally{ HUSH = false; }
+}
+setInterval(tick, 60e3);
+
+/* ---------- start ---------- */
+(function(){ var t = lsGet(THEMEKEY, null); var night = t ? t === 'night' : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); theme(night); })();
+var RETURNING = load();
+renderAll();
+recheckPro();
+try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && !HUSH){ seenPro = true; trackFirst('pro-view', true); } }); }).observe($('proSec')); }catch(e){}
+if(GC_CODE && !SKIP){ if(SELFTEST){ if(window.goatcounter) window.goatcounter.no_onload = true; else window.goatcounter = {no_onload: true}; }   // a self-test page view is not a real visit (r1 #8): sent below as pageview.<tag>
+  var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); document.head.appendChild(gs); }
+(function(){
+  var q = new URLSearchParams(location.search);
+  var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if(VIA_EV && !SELFTEST){ var vs = lsGet('kt.viaFired', []); if(!Array.isArray(vs)) vs = []; if(vs.indexOf(VIA_EV) < 0) track('via-' + VIA_EV, function(){ var x = lsGet('kt.viaFired', []); if(!Array.isArray(x)) x = []; x.push(VIA_EV); lsSet('kt.viaFired', x.slice(-30)); }); }
+  if(af) trackFirst('aff-' + af, true);
+  if(RETURNING && !S.example){ var o = lsGet(ONCEKEY, {}), day = BBL.dayKey(Date.now()), d0 = BBL.dayStart(day);   // back on a later day to a log that has earlier entries; once a day
+    if(o.rv !== day && S.litters.some(function(l){ return l.log.some(function(e){ return e.t < d0; }); })){ track('return-day', function(){ var x = lsGet(ONCEKEY, {}); x.rv = day; lsSet(ONCEKEY, x); }); trackFirst('return-visit'); } }   // return-visit = people (once), return-day = days
+  if(q.get('bought') === '1'){ if(!lsGet('kt.boughtSeen', 0)) track('bought-return', function(){ lsSet('kt.boughtSeen', 1); }); }
+  if(q.get('bought') === '1' && !isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400);
+  if(SELFTEST && !SKIP){ QUEUE.push({names: ['pageview.' + SELFTAG]}); drain(); }
+  if(SELFTEST && q.get('fire') === 'all'){ QUEUE.push({names: ['via-' + SELFTAG]}); SELFTEST_EVENTS.forEach(function(n){ if(n !== 'pageview') QUEUE.push({names: [n + '.' + SELFTAG]}); }); drain(); }
+})();
+/* ---------- paid pass-on links (11-30; the same block in the factory's tools, only its last line differs) ---------- */
+(function(P, OWN, RE, HOME, PRICE){
+  var K = P + '.paid', MINE = P + '.pown', D60 = 60 * 864e5, tier = PRICE.replace('$', ''), m = null, now = null, table = null;
+  function get(k){ var s = null; try{ s = localStorage.getItem(k); return JSON.parse(s); }catch(e){ return s; } }
+  function set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function mine(x){ return [].concat(get(OWN), get(MINE)).indexOf(x) >= 0; }
+  function src(){ var r = now || get(K); return r && Date.now() - r.t < D60 && !mine(r.v) ? r.v : ''; }
+  function aff(){ var s = get(P + '.aff'); return s && (typeof s !== 'object' || (s.a && Date.now() - s.t < D60)); }
+  try{ m = RE.exec((new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)); }catch(e){}
+  if(m && m[2]){ if(!mine(m[1])) set(K, now = {v: m[1], t: Date.now()}); }
+  else if(m){
+    if(!mine(m[1])) set(MINE, [m[1]].concat(get(MINE) || []).slice(0, 20));
+    try{ if((get(K) || {}).v === m[1]) localStorage.removeItem(K); }catch(e){}
+  }
+  if(src()) try{
+    var ac = new AbortController(); setTimeout(function(){ ac.abort(); }, 3000);
+    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ table = j; }).catch(function(){});
+  }catch(e){}
+  function swap(e){ try{
+    var a = e.button !== 2 && e.target.closest('a'), x = src(), r, was;
+    if(!a || a.href !== HOME || !x || !table || aff() || !(r = table[x][tier]) || Number(String(r.price).replace('$', '')) !== Number(tier)) return;
+    if(typeof r.url !== 'string' || !/^https:\/\/whop\.com\/checkout\/ch_[A-Za-z0-9]+\/?$/.test(r.url)) return;
+    was = a.getAttribute('href'); a.href = r.url;
+    setTimeout(function(){ if(a.href === r.url) a.setAttribute('href', was); }, 0);
+  }catch(err){} }
+  ['click', 'auxclick'].forEach(function(t){ document.addEventListener(t, swap, true); });
+})('kt', 'kt.vias', /^(kt\d{3}|ktb\d{4})(-s)?$/, CHECKOUT_HOME, PRICE);
+window.KTA = {state: function(){ return S; }, pending: function(){ return QUEUE.length + (SENDING ? 1 : 0); }, queue: function(){ return QUEUE.slice(); }};   // for tests
+})();
+</script>
+</body>
+</html>
