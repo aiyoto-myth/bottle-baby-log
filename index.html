@@ -615,6 +615,8 @@ function shareUse(){
 var FUNNEL_EV = {'tool-start':1, 'feed-logged':1, 'feeds-10':1, 'report-made':1, 'report-sent':1, 'day-2':1, 'return-visit':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'buy-month':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
 var SELFTEST_EVENTS = ['tool-start', 'feed-logged', 'feeds-10', 'report-made', 'report-sent', 'day-2', 'return-visit', 'pro-view', 'pro-limit', 'buy-click', 'buy-month', 'bought-return', 'pro-unlocked', 'pro-gift', 'share-copy',
   'example-feed', 'example-report', 'potty-only', 'moved-on', 'flag-shown', 'entry-edit', 'weigh-only', 'csv', 'stay-report', 'litter-2', 'backup', 'restore', 'night-on', 'pro-notfound', 'pro-lapsed', 'return-day', 'save-failed', 'pageview'];
+/* the unified u-* events have their own laptop check, ?via=selftestN&fire=u (kept out of fire=all so that run stays inside its 30 s test) */
+var U_EVENTS = ['u-start', 'u-result', 'u-export', 'u-wall', 'u-return', 'u-size-1', 'u-size-2', 'u-size-3-5', 'u-size-6-10', 'u-size-11-20', 'u-size-21-50', 'u-size-51+'];
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, GC_WAIT = 0, HUSH = false;
 var SKIP = (function(){ try{ return localStorage.getItem('skipgc') === 't'; }catch(e){ return false; } })();   // hand testing: localStorage.skipgc = 't'
 /* One hit every 700 ms; the first waits 1.5 s for count.js (GoatCounter drops more than ~4 a second per visitor).
@@ -654,6 +656,26 @@ function trackFirst(name, any){
   ONCE['f:' + name] = 1;
   track(name, function(){ var x = lsGet(ONCEKEY, {}); x[name] = Date.now(); lsSet(ONCEKEY, x); });
 }
+
+/* ---------- unified funnel (marketing/FUNNEL_STANDARD.md, 12-06): the same u-* names in every tool, sent on top of the events above ----------
+   u-start / u-result / u-export / u-wall / u-return: once per tab (a reload included), plus a copy tagged .mail (this tab came in on a letter
+   code ktNNN / ktbNNNN or its -s pass-on) or .web. u-size-<tier>: kittens in the person's own litters (free is one litter, so the litter
+   count says nothing; the kittens are its size). The highest tier sent is kept in this browser; a jump sends every tier in between, so
+   u-size-X counts browsers that ever had X kittens. The example litter never counts. Self-tests send only "<event>.selftest*" (track does that). */
+var U_MAIL = (function(){ var v = ''; try{ v = (new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); }catch(e){}
+  try{ if(v) sessionStorage.setItem('kt.uvia', v); else v = sessionStorage.getItem('kt.uvia') || ''; }catch(e){} return CODE_RE.test(v); })();
+var U_ONCE = {}, U_SIZE = -1, U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'];
+function uOnce(name){ if(U_ONCE[name]) return true; U_ONCE[name] = 1; try{ var o = JSON.parse(sessionStorage.getItem('kt.u1') || '{}') || {}; if(o[name]) return true; o[name] = 1; sessionStorage.setItem('kt.u1', JSON.stringify(o)); }catch(e){} return false; }
+function trackU(name){ if(HUSH || uOnce(name)) return; track(name); if(!SELFTEST) track(name + (U_MAIL ? '.mail' : '.web')); }
+function uSize(n){
+  var t = n >= 51 ? 6 : n >= 21 ? 5 : n >= 11 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1, had = U_SIZE;
+  try{ var k = parseInt(localStorage.getItem('kt.usize'), 10); if(k > had) had = Math.min(k, 6); }catch(e){}   // another tab may have sent it
+  if(t <= had) return;
+  U_SIZE = t; try{ localStorage.setItem('kt.usize', String(t)); }catch(e){}
+  for(var i = had + 1; i <= t; i++) trackU('u-size-' + U_TIERS[i]);
+}
+/* the person's own litter got data: started, a kitten edited, a feeding logged, or a backup opened */
+function uEdit(){ if(HUSH || S.example || !S.litters.length) return; trackU('u-start'); uSize(S.litters.reduce(function(n, l){ return n + l.kittens.length; }, 0)); }
 
 /* Buy opens Whop in this tab: put the buy hit first so it is among those sent when the page goes away */
 function buyTrack(name){ var n0 = QUEUE.length; trackFirst(name, true); var mine = QUEUE.splice(n0); QUEUE = mine.concat(QUEUE); }
@@ -904,7 +926,8 @@ function saveSheet(next){
   var stored = save(), fresh1 = !was || SH.cont;
   DAYKEY = BBL.dayKey(t);
   if(S.example) trackOnce('example-feed');
-  else if(fresh1){
+  else uEdit();
+  if(!S.example && fresh1){
     if(kind === 'feed') trackFirst('feed-logged'); else if(kind === 'weigh') trackFirst('weigh-only'); else trackFirst('potty-only');
     var feeds = l.log.filter(BBL.isFeed).length;
     if(feeds >= 3) shareUse();
@@ -982,11 +1005,11 @@ function makeReport(dayKey){
   var fn = ((l.name || 'litter') + (S.who ? '-' + S.who : '')).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50) || 'litter';
   REP = {key: key, text: BBL.dayText(l, key, S.rules, now, S.who), name: fn + '-' + key + '.png', canvas: cv};
   $('repImg').src = cv.toDataURL('image/png'); $('repText').value = REP.text; $('repOut').hidden = false;
-  if(S.example) trackOnce('example-report'); else { trackFirst('report-made'); shareUse(); }
+  if(S.example) trackOnce('example-report'); else { trackFirst('report-made'); shareUse(); trackU('u-result'); }   // u-result = the coordinator's daily sheet for their own litter
 }
 function clip(c, s, w){ s = String(s); if(c.measureText(s).width <= w) return s; while(s.length > 1 && c.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
 function repBlob(){ return new Promise(function(res){ REP.canvas.toBlob(function(b){ res(b); }, 'image/png'); }); }
-function sent(){ if(!S.example) trackFirst('report-sent'); }
+function sent(){ if(!S.example){ trackFirst('report-sent'); trackU('u-export'); } }
 function shareRep(){
   if(!REP) return;
   repBlob().then(function(b){
@@ -1012,12 +1035,12 @@ function stayReport(){
       ds.map(function(key){ var s = BBL.daySummary(l, k, key, S.rules, Date.now());
         return '<tr><td>' + esc(new Date(BBL.dayStart(key) + 12 * BBL.H).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + '</td><td>' + (s.age != null ? s.age : '') + '</td><td>' + (s.last ? s.last.g + ' (' + esc(BBL.fmtClock(s.last.t)) + ')' : '') + '</td><td>' + esc(s.change ? BBL.fmtChange(s.change) : '') + '</td><td>' + s.feeds + '</td><td>' + esc(BBL.mlWords(s)) + '</td><td>' + s.pee + '</td><td>' + s.poop + (Object.keys(s.stools).filter(function(x){ return x !== 'logged'; }).length ? ' (' + esc(BBL.stoolWords(s).join(', ')) + ')' : '') + '</td><td>' + esc(s.notes.map(function(n){ return n.note; }).join('; ')) + '</td></tr>'; }).join('') + '</tbody></table>';
   });
-  $('printArea').innerHTML = h; if(!S.example) trackFirst('stay-report');
+  $('printArea').innerHTML = h; if(!S.example){ trackFirst('stay-report'); trackU('u-export'); }
   setTimeout(function(){ window.print(); }, 50);
 }
 function csvOut(){
   if(!isPro()){ proGate('The CSV'); return; }
-  var l = lit(); download(new Blob([BBL.csv(l)], {type: 'text/csv'}), (l.name || 'litter').replace(/[^A-Za-z0-9-]+/g, '-').toLowerCase() + '-' + BBL.dayKey(Date.now()) + '.csv'); track('csv');
+  var l = lit(); download(new Blob([BBL.csv(l)], {type: 'text/csv'}), (l.name || 'litter').replace(/[^A-Za-z0-9-]+/g, '-').toLowerCase() + '-' + BBL.dayKey(Date.now()) + '.csv'); track('csv'); if(!S.example) trackU('u-export');
 }
 
 /* ---------- litters ---------- */
@@ -1031,14 +1054,14 @@ function createLitter(){
   S.litters.push(l); S.active = l.id; save();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}   // ask the browser not to clear the log (r1 user #15)
   $('startBox').hidden = true; DAYKEY = BBL.dayKey(now); REP = null; $('repOut').hidden = true;
-  trackFirst('tool-start');
+  trackFirst('tool-start'); uEdit();
   renderAll(); $('litterBox').scrollIntoView({behavior: 'smooth'});
   say('Started. Tip: add this page to your home screen so the log is one tap away.');
 }
 function newLitter(){
   if(S.example){ startOwn(); return; }
   if(!isPro() && S.litters.length >= 1){
-    trackFirst('litter-2');
+    trackFirst('litter-2'); trackU('u-wall');   // the free line: the "Free keeps one litter" question
     if(confirm('Free keeps one litter. Pro keeps several, and past ones.\n\nOK = clear this litter and start a new one. Print its whole-stay report or download a backup first if you want to keep it.\nCancel = see Pro.')){
       if(!confirm('Erase ' + (lit().name || 'this litter') + ' and its whole log?')) return;
       var gone = lit().id; S.litters = S.litters.filter(function(x){ return x.id !== gone; });   // only this litter (r1 #3)
@@ -1071,7 +1094,7 @@ function renderPro(){
     $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
   }
 }
-function proGate(why){ trackFirst('pro-limit', true); say(why + ' is part of Pro.'); $('proSec').scrollIntoView({behavior: 'smooth'}); }
+function proGate(why){ trackFirst('pro-limit', true); trackU('u-wall'); say(why + ' is part of Pro.'); $('proSec').scrollIntoView({behavior: 'smooth'}); }
 function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
 var unlocking = false;
 function unlock(){
@@ -1121,7 +1144,7 @@ function restore(file){
     if(!S.example && S.litters.some(function(l){ return l.log.length; }) && !confirm('Replace what is here with the backup? The log here now will be gone.')) return;
     var old = S; S = st; S.example = false;
     try{ renderAll(); }catch(e){ S = old; renderAll(); say('That backup could not be shown, so nothing was changed.'); return; }
-    save(); say('Backup restored: ' + S.litters.length + ' litter' + (S.litters.length === 1 ? '' : 's') + '.'); track('restore');
+    save(); say('Backup restored: ' + S.litters.length + ' litter' + (S.litters.length === 1 ? '' : 's') + '.'); track('restore'); uEdit();
   };
   rd.readAsText(file);
 }
@@ -1132,7 +1155,7 @@ var toastT = 0;
 function say(m){ var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ t.style.display = 'none'; }, 3600); }
 function theme(night){ document.documentElement.setAttribute('data-theme', night ? 'night' : 'day'); $('nightBtn').setAttribute('aria-pressed', night ? 'true' : 'false'); $('nightBtn').textContent = night ? 'Day screen' : 'Night screen';
   var m = document.querySelector('meta[name=theme-color]'); if(m) m.content = night ? '#16110d' : '#f6efe4'; }
-function kitEdit(){ if(!S.example) trackFirst('tool-start'); save(); }
+function kitEdit(){ if(!S.example){ trackFirst('tool-start'); uEdit(); } save(); }
 
 /* ---------- events ---------- */
 document.addEventListener('click', function(e){
@@ -1255,9 +1278,12 @@ if(GC_CODE && !SKIP){ if(SELFTEST){ if(window.goatcounter) window.goatcounter.no
   if(af) trackFirst('aff-' + af, true);
   if(RETURNING && !S.example){ var o = lsGet(ONCEKEY, {}), day = BBL.dayKey(Date.now()), d0 = BBL.dayStart(day);   // back on a later day to a log that has earlier entries; once a day
     if(o.rv !== day && S.litters.some(function(l){ return l.log.some(function(e){ return e.t < d0; }); })){ track('return-day', function(){ var x = lsGet(ONCEKEY, {}); x.rv = day; lsSet(ONCEKEY, x); }); trackFirst('return-visit'); } }   // return-visit = people (once), return-day = days
+  if(!S.example){ var ud0 = BBL.dayStart(BBL.dayKey(Date.now()));   // u-return: their own litter was started or logged on an earlier day
+    if(S.litters.some(function(l){ return l.started < ud0 || l.log.some(function(e){ return e.t < ud0; }); })) trackU('u-return'); }
   if(q.get('bought') === '1'){ if(!lsGet('kt.boughtSeen', 0)) track('bought-return', function(){ lsSet('kt.boughtSeen', 1); }); }
   if(q.get('bought') === '1' && !isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400);
   if(SELFTEST && !SKIP){ QUEUE.push({names: ['pageview.' + SELFTAG]}); drain(); }
+  if(SELFTEST && q.get('fire') === 'u'){ U_EVENTS.forEach(function(n){ QUEUE.push({names: [n + '.' + SELFTAG]}); }); drain(); }
   if(SELFTEST && q.get('fire') === 'all'){ QUEUE.push({names: ['via-' + SELFTAG]}); SELFTEST_EVENTS.forEach(function(n){ if(n !== 'pageview') QUEUE.push({names: [n + '.' + SELFTAG]}); }); drain(); }
 })();
 /* ---------- paid pass-on links (11-30; the same block in the factory's tools, only its last line differs) ---------- */
