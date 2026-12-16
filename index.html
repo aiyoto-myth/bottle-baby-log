@@ -160,7 +160,7 @@ details.rules summary{cursor:pointer;font-weight:700}
 /* pro */
 .pro{border:2px solid var(--accent)}
 .price{font-family:Fredoka,sans-serif;font-size:34px;font-weight:700}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.plans{display:grid;grid-template-columns:minmax(0,340px);gap:10px;margin:12px 0}
 .plan{border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
 .plan .btn{width:100%;margin-top:8px}
 .ok{color:var(--good);font-weight:700}
@@ -288,10 +288,9 @@ body.sheetOpen .toast{bottom:auto;top:12px}
     </ul>
     <div id="proBuy">
       <div class="plans">
-        <div class="plan"><span class="price" id="pOnce">$12</span> once<br>Every litter after this one too.<a class="btn" id="buyOnce" href="#" rel="noopener">Get Pro</a></div>
-        <div class="plan"><span class="price" id="pMonth">$2</span> a month<br>For kitten season; cancel any time.<a class="btn ghost" id="buyMonth" href="#" rel="noopener">Get Pro monthly</a></div>
+        <div class="plan"><b>First month free</b>, then<br><span class="price" id="pMonth">$3</span> a month<br>Cancel any time.<a class="btn" id="buyPro" href="#" rel="noopener">Try Pro free for a month</a></div>
       </div>
-      <p style="font-size:15px">Checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
+      <p style="font-size:15px">Checkout by Whop, a payment company. Card, Apple Pay or PayPal. Cancel on Whop before the free month is up and you pay nothing.</p>
       <label for="proKey" class="lbl">Already bought? Enter the email you paid with, or a gift code.</label>
       <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
     </div>
@@ -550,10 +549,11 @@ var $ = function(id){ return document.getElementById(id); };
 var SITE = 'https://samsbench.com/bottle-baby-log/';
 var APP_KEY = 'bottle-baby-log';
 var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
-var CHECKOUT_HOME = 'https://whop.com/checkout/ch_0YM0dWxXq5lgxAW/';     // one-time, returns to SITE?bought=1#proSec
-var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_oRaTx2PygZ6M8';     // one-time plan, used with ?a=<affiliate>
-var CHECKOUT_MONTH = 'https://whop.com/checkout/ch_PSO5J7UmCAzXqHL/';   // monthly, returns to SITE?bought=1#proSec
-var PRICE = '$12', PRICE_MONTH = '$2';
+/* 12-17 (user 12-16): Pro is first month free, then $3 a month, the only thing for sale. The old $12 one-time and $2/month
+   plans are no longer sold here (ids in STATUS.md); their buyers stay Pro (the checker still says valid). */
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_517C6AQDBE41v5b/';     // monthly, first month free; returns to SITE?bought=1
+var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_acV8P2bgn6jPM';     // same plan, used with ?a=<affiliate>
+var PRICE = '$3';
 var GIFT_OK = {};
 function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
 var KEY = 'kt.v1', PROKEY = 'kt.pro', ONCEKEY = 'kt.once', THEMEKEY = 'kt.theme';
@@ -1085,7 +1085,7 @@ function affCode(){
 }
 function buyUrl(){ var a = affCode(); return a ? CHECKOUT_PLAN + '?a=' + encodeURIComponent(a) : CHECKOUT_HOME; }
 function renderPro(){
-  $('buyOnce').href = buyUrl(); $('buyMonth').href = CHECKOUT_MONTH; $('pOnce').textContent = PRICE; $('pMonth').textContent = PRICE_MONTH;
+  $('buyPro').href = buyUrl(); $('pMonth').textContent = PRICE;
   if(isPro()){
     $('proBuy').hidden = true;
     $('proState').innerHTML = '<p class="ok">Pro is on in this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Thank you.</p><p>On another phone, enter the same email or code there.</p>';
@@ -1094,7 +1094,7 @@ function renderPro(){
     $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
   }
 }
-function proGate(why){ trackFirst('pro-limit', true); trackU('u-wall'); say(why + ' is part of Pro.'); $('proSec').scrollIntoView({behavior: 'smooth'}); }
+function proGate(why){ trackFirst('pro-limit', true); trackU('u-wall'); say(why + ' is part of Pro: first month free, then ' + PRICE + ' a month.'); $('proSec').scrollIntoView({behavior: 'smooth'}); }
 function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
 var unlocking = false;
 function unlock(){
@@ -1120,7 +1120,8 @@ function unlock(){
       else throw new Error('bad reply');
     }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
 }
-/* a monthly plan that was cancelled stops being Pro: email unlocks are re-checked once a week; a failed check keeps Pro */
+/* a monthly plan that was cancelled stops being Pro: email unlocks are re-checked once a week; a failed check keeps Pro.
+   Old one-time buyers still come back valid. Gift codes are not re-checked. */
 function recheckPro(){
   if(!PRO.email || Date.now() - (+PRO.checked || 0) < 7 * 864e5) return;
   fetch(VERIFY_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({app: APP_KEY, email: PRO.email})})
@@ -1203,8 +1204,7 @@ document.addEventListener('click', function(e){
   if(t.id === 'bWipe'){ if(confirm('Erase every litter and log saved in this browser?')){ try{ localStorage.removeItem(KEY); }catch(x){} S = example(); DAYKEY = BBL.dayKey(Date.now()); renderAll(); say('Erased.'); } return; }
   if(t.id === 'bShare'){ copy(shareLink(), 'Link copied. Paste it into a message to another foster.'); trackFirst('share-copy', true); return; }
   if(t.id === 'btnUnlock'){ unlock(); return; }
-  if(t.id === 'buyOnce'){ buyTrack('buy-click'); return; }
-  if(t.id === 'buyMonth'){ buyTrack('buy-month'); return; }
+  if(t.id === 'buyPro'){ buyTrack('buy-click'); return; }
   if(t.id === 'nightBtn'){ var night = document.documentElement.getAttribute('data-theme') !== 'night'; theme(night); lsSet(THEMEKEY, night ? 'night' : 'day'); if(night) trackOnce('night-on'); return; }
 });
 document.addEventListener('keydown', function(e){
