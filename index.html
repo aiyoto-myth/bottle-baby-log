@@ -937,11 +937,11 @@ function saveSheet(next){
   if(kind === 'potty'){ b = a = ml = null; }
   if(kind === 'weigh'){ if(b == null && a != null) b = a; a = ml = null; }
   if(b == null && a == null && ml == null && !SH.pee && !SH.poop && !$('fNote').value.trim() && kind !== 'feed'){ say('Nothing to save yet: type a weight or tap pee or poop.'); return; }
-  if(kind === 'weigh' && b == null){ say('A weigh-in needs a weight.'); return; }
+  if(kind === 'weigh' && !(b > 0)){ say('A weigh-in needs a weight above 0 g.'); return; }
   if(kind === 'feed' && b == null && a == null && ml == null && !SH.pee && !SH.poop && !$('fNote').value.trim() && !confirm('Log a feeding with nothing measured or ticked?')) return;   // r2 #2
   var t = parseLocal($('fTime').value) || Date.now();
   if(t > Date.now() + 5 * 60e3){ say('That time is in the future. Check the time.'); return; }
-  if([b, a, ml].some(function(x){ return x != null && (x < 0 || x > 5000); })){ say('A number is out of range. Weights are grams, up to 5000.'); return; }
+  if((b != null && (b <= 0 || b > 5000)) || (a != null && (a <= 0 || a > 5000)) || (ml != null && (ml < 0 || ml > 5000))){ say('A number is out of range. Weights are grams above 0, up to 5000.'); return; }
   if(!kitOf(l, SH.kit) || (SH.entry && !l.log.some(function(e){ return e.id === SH.entry; }))){ SH.dirty = false; closeSheet(); renderAll(); say('That kitten or entry was changed in another tab. Nothing saved.'); return; }
   var was = SH.entry, kid = SH.kit;
   if(was && !SH.cont && $('fKit').value && kitOf(l, $('fKit').value)) kid = $('fKit').value;   // moved to the right kitten
@@ -1044,7 +1044,7 @@ function shareRep(){
     } else { download(b, REP.name); copy(REP.text, 'Picture saved and the text copied. Attach the picture or paste the text.'); sent(); }
   });
 }
-function download(blob, name){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function download(blob, name){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.textContent = name; a.style.display = 'none'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 function copy(txt, msg){
   var done = function(){ say(msg); }, fall = function(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ say('Copy did not work here. Select the text and copy it.'); } ta.remove(); };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fall); else fall();
