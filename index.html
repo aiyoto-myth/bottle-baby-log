@@ -79,7 +79,7 @@ select.sm,.btn{border-radius:12px}
 .collar{height:16px;width:100%;flex:none;background:var(--c);position:relative;border-bottom:1px solid rgba(0,0,0,.15)}
 .collar::after{content:"";position:absolute;left:18px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid var(--panel);box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 .tag .in{padding:20px 14px 0 60px;flex:1;width:100%}
-.tag .nm{font-family:Fredoka,sans-serif;font-weight:600;font-size:21px;line-height:1.15}
+.tag .nm{font-family:Fredoka,sans-serif;font-weight:600;font-size:21px;line-height:1.15;overflow-wrap:break-word;word-break:break-word}
 .tag .sub{font-size:14px}
 .tag .wt{font-size:30px;font-weight:700;margin-top:6px;line-height:1}
 .tag .ch{display:block;font-size:15px;font-weight:700;margin-top:4px;white-space:nowrap}
@@ -130,7 +130,6 @@ label.lbl{display:block;font-weight:700;margin:10px 0 4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2>div{min-width:0}
 #litName,.lbar h2{overflow-wrap:anywhere}
-.tag .nm{overflow-wrap:break-word;word-break:break-word}
 .savewarn{position:sticky;top:0;z-index:15;background:var(--redBg);color:var(--red);font-weight:700;padding:10px 16px;text-align:center}
 details.rules{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 details.rules summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
@@ -846,7 +845,12 @@ function renderChart(){
   var svg = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Weights over time">';
   var step = Math.max(5, Math.ceil((hi - lo) / 5 / 5) * 5);
   for(var g = Math.ceil(lo / step) * step; g <= hi; g += step) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g).toFixed(1) + '" y2="' + y(g).toFixed(1) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y(g) + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="var(--ink2)">' + g + '</text>';
-  for(var d = BBL.dayStart(BBL.nextDay(BBL.dayKey(t0))); d < t1; d = BBL.dayStart(BBL.nextDay(BBL.dayKey(d)))) svg += '<line x1="' + x(d).toFixed(1) + '" x2="' + x(d).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '" stroke="var(--line)" stroke-dasharray="3 4"/><text x="' + x(d).toFixed(1) + '" y="' + (Hh - 10) + '" text-anchor="middle" font-size="12" fill="var(--ink2)">' + esc(new Date(d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + '</text>';
+  var spanDays = Math.max(1, (t1 - t0) / BBL.DAY), dayStep = Math.max(1, Math.ceil(spanDays / 10)), dayTicks = 0;
+  for(var d = BBL.dayStart(BBL.nextDay(BBL.dayKey(t0))); d < t1 && dayTicks < 20; dayTicks++){
+    svg += '<line x1="' + x(d).toFixed(1) + '" x2="' + x(d).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '" stroke="var(--line)" stroke-dasharray="3 4"/><text x="' + x(d).toFixed(1) + '" y="' + (Hh - 10) + '" text-anchor="middle" font-size="12" fill="var(--ink2)">' + esc(new Date(d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + '</text>';
+    var dk = BBL.dayKey(d); for(var ds = 0; ds < dayStep; ds++) dk = BBL.nextDay(dk);
+    var nd = BBL.dayStart(dk); if(!(nd > d)) break; d = nd;
+  }
   series.forEach(function(s){ var c = BBL.colorOf(s.k.color).hex;
     svg += '<polyline fill="none" stroke="var(--ink2)" stroke-opacity=".55" stroke-width="6" stroke-linejoin="round" points="' + s.w.map(function(p){ return x(p.t).toFixed(1) + ',' + y(p.g).toFixed(1); }).join(' ') + '"/>';
     svg += '<polyline fill="none" stroke="' + c + '" stroke-width="3" stroke-linejoin="round" points="' + s.w.map(function(p){ return x(p.t).toFixed(1) + ',' + y(p.g).toFixed(1); }).join(' ') + '"/>';
@@ -976,9 +980,15 @@ function delEntry(){
 
 /* ---------- daily sheet (picture + text) ---------- */
 var REP = null;
+function clearRep(){
+  if(REP && REP.canvas){ REP.canvas.width = 0; REP.canvas.height = 0; }
+  REP = null;
+  $('repImg').removeAttribute('src'); $('repText').value = ''; $('repOut').hidden = true;
+}
 function wrap(c, s, w){ var words = String(s).split(' '), lines = [], cur = ''; words.forEach(function(x){ var t = cur ? cur + ' ' + x : x; if(c.measureText(t).width > w && cur){ lines.push(cur); cur = x; } else cur = t; }); if(cur) lines.push(cur); return lines.map(function(x){ return clip(c, x, w); }); }
 function makeReport(dayKey){
   fresh();
+  if(REP && REP.canvas){ REP.canvas.width = 0; REP.canvas.height = 0; REP = null; }
   var l = lit(), key = dayKey || DAYKEY, now = Date.now(), kits = BBL.sheetKittens(l, key), rows = kits.map(function(k){ return BBL.daySummary(l, k, key, S.rules, now); });
   var dpr = 2, W = 820, pad = 24, cols = [pad + 34, 250, 450, 640], F = '"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
   var cv = document.createElement('canvas'), c = cv.getContext('2d');
@@ -1038,20 +1048,21 @@ function sent(){ if(!S.example){ trackFirst('report-sent'); trackU('u-export'); 
 function shareRep(){
   if(!REP) return;
   repBlob().then(function(b){
+    if(!b) return;
     var f = null; try{ f = new File([b], REP.name, {type: 'image/png'}); }catch(e){}
     if(f && navigator.canShare && navigator.canShare({files: [f]})){
       navigator.share({files: [f], title: REP.name, text: REP.text}).then(function(){ sent(); }, function(){});
     } else { download(b, REP.name); copy(REP.text, 'Picture saved and the text copied. Attach the picture or paste the text.'); sent(); }
   });
 }
-function download(blob, name){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.textContent = name; a.style.display = 'none'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function download(blob, name){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.textContent = name; a.style.display = 'none'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 function copy(txt, msg){
   var done = function(){ say(msg); }, fall = function(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ say('Copy did not work here. Select the text and copy it.'); } ta.remove(); };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fall); else fall();
 }
 
 /* ---------- whole stay (Free) ---------- */
-window.addEventListener('afterprint', function(){ document.body.classList.remove('printing'); });
+window.addEventListener('afterprint', function(){ document.body.classList.remove('printing'); $('printArea').innerHTML = ''; });
 function stayReport(){
   fresh(); var l = lit(), ds = BBL.days(l); if(!ds.length){ say('Nothing logged yet.'); return; }
   var h = '<h2>' + esc(l.name || 'Litter') + (S.who ? ' · ' + esc(S.who) : '') + '</h2><p>' + esc(new Date(BBL.dayStart(ds[0]) + 12 * BBL.H).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + ' to ' + esc(new Date(BBL.dayStart(ds[ds.length - 1]) + 12 * BBL.H).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + '. Weights in grams: the last weight of each day, taken before a feeding; change is against the weight about 24 hours earlier.</p>';
@@ -1084,7 +1095,7 @@ function createLitter(){
   if(S.example){ var keepRules = S.rules, keepWho = S.who; S = blank(); S.rules = keepRules; S.who = keepWho; }
   S.litters.push(l); S.active = l.id; save();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}   // ask the browser not to clear the log (r1 user #15)
-  $('startBox').hidden = true; DAYKEY = BBL.dayKey(now); REP = null; $('repOut').hidden = true;
+  $('startBox').hidden = true; DAYKEY = BBL.dayKey(now); clearRep();
   trackFirst('tool-start'); uEdit();
   renderAll(); $('litterBox').scrollIntoView({behavior: 'smooth'});
   say('Started. Tip: add this page to your home screen so the log is one tap away.');
@@ -1098,7 +1109,7 @@ function newLitter(){
       var gone = lit().id; S.litters = S.litters.filter(function(x){ return x.id !== gone; });   // only this litter (r1 #3)
       if(S.litters.length){ S.active = S.litters[0].id; save(); }
       else { try{ localStorage.removeItem(KEY); }catch(x){} RAW = null; var keep = {rules: S.rules, who: S.who}; S = example(); S.rules = keep.rules; S.who = keep.who; }
-      REP = null; $('repOut').hidden = true; renderAll(); startOwn(); return;
+      clearRep(); renderAll(); startOwn(); return;
     }
     proGate('More than one litter'); return;
   }
@@ -1214,13 +1225,13 @@ document.addEventListener('click', function(e){
   if(t.id === 'startOwn'){ startOwn(); return; }
   if(t.id === 'nGo'){ createLitter(); return; }
   if(t.id === 'nCancel'){ $('startBox').hidden = true; return; }
-  if(t.id === 'dPrev'){ DAYKEY = BBL.prevDay(DAYKEY); REP = null; $('repOut').hidden = true; renderDay(); return; }
-  if(t.id === 'dNext'){ if(DAYKEY < BBL.dayKey(Date.now())){ DAYKEY = BBL.nextDay(DAYKEY); REP = null; $('repOut').hidden = true; renderDay(); } return; }
+  if(t.id === 'dPrev'){ DAYKEY = BBL.prevDay(DAYKEY); clearRep(); renderDay(); return; }
+  if(t.id === 'dNext'){ if(DAYKEY < BBL.dayKey(Date.now())){ DAYKEY = BBL.nextDay(DAYKEY); clearRep(); renderDay(); } return; }
   if(t.id === 'mkRep'){ makeReport(BBL.dayKey(Date.now())); return; }
   if(t.id === 'mkRepD'){ makeReport(DAYKEY); return; }
   if(t.id === 'mkRepY'){ var yk = BBL.prevDay(BBL.dayKey(Date.now())); DAYKEY = yk; renderDay(); makeReport(yk); return; }
   if(t.id === 'repShare'){ shareRep(); return; }
-  if(t.id === 'repSave'){ if(REP) repBlob().then(function(b){ download(b, REP.name); sent(); }); return; }
+  if(t.id === 'repSave'){ if(REP) repBlob().then(function(b){ if(b){ download(b, REP.name); sent(); } }); return; }
   if(t.id === 'repCopy'){ if(REP){ copy(REP.text, 'Copied. Paste it into a text or email.'); sent(); } return; }
   if(t.dataset.kcol){ var k = kitOf(lit(), t.dataset.kcol); if(k){ k.color = t.dataset.col; kitEdit(); renderAll(); } return; }
   if(t.dataset.kdel){ var l = lit(), kd = kitOf(l, t.dataset.kdel); if(!kd) return; var nlog = l.log.filter(function(x){ return x.k === kd.id; }).length;
@@ -1233,7 +1244,7 @@ document.addEventListener('click', function(e){
   if(t.id === 'csvBtn'){ csvOut(); return; }
   if(t.id === 'stayBtn'){ stayReport(); return; }
   if(t.id === 'bBackup'){ backup(); return; }
-  if(t.id === 'bWipe'){ if(confirm('Erase every litter and log saved in this browser?')){ try{ localStorage.removeItem(KEY); }catch(x){} RAW = null; REP = null; $('repOut').hidden = true; S = example(); DAYKEY = BBL.dayKey(Date.now()); renderAll(); say('Erased.'); } return; }
+  if(t.id === 'bWipe'){ if(confirm('Erase every litter and log saved in this browser?')){ try{ localStorage.removeItem(KEY); }catch(x){} RAW = null; clearRep(); $('startBox').hidden = true; S = example(); DAYKEY = BBL.dayKey(Date.now()); renderAll(); say('Erased.'); } return; }
   if(t.id === 'bShare'){ copy(shareLink(), 'Link copied. Paste it into a message to another foster.'); trackFirst('share-copy', true); return; }
   if(t.id === 'btnUnlock'){ unlock(); return; }
   if(t.id === 'buyPro'){ buyTrack('buy-click'); return; }
@@ -1259,7 +1270,7 @@ document.addEventListener('input', function(e){
 });
 document.addEventListener('change', function(e){
   var t = e.target, l = lit();
-  if(t.id === 'litPick'){ S.active = t.value; save(); REP = null; $('repOut').hidden = true; renderAll(); return; }
+  if(t.id === 'litPick'){ S.active = t.value; save(); clearRep(); renderAll(); return; }
   if(t.id === 'sEvery'){ l.every = +t.value || 3; kitEdit(); later(renderTags); return; }
   if(t.dataset.ksex){ var k = kitOf(l, t.dataset.ksex); if(k){ k.sex = t.value; kitEdit(); later(renderTags); } return; }
   if(t.dataset.kage){ var k2 = kitOf(l, t.dataset.kage); if(k2){ var v = t.value === '' ? '' : Math.max(0, Math.min(120, Math.round(+t.value))); k2.age = v; k2.ageAt = v === '' ? 0 : Date.now(); kitEdit(); later(function(){ renderTags(); renderSetup(); }); } return; }
@@ -1271,36 +1282,42 @@ document.addEventListener('change', function(e){
 /* Another tab saved, or this tab comes back from the background: take the stored copy (r1 #2). While the sheet is open, saving takes it then. */
 var REDRAW = false;   // another tab's data came in while a box was being typed in: redraw when it is left (r2b #5)
 function adoptNow(){ if(SH) return; var a = document.activeElement; if(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && !$('sheet').contains(a)){ if(fresh()) REDRAW = true; return; } if(fresh()){ HUSH = true; try{ renderAll(); }finally{ HUSH = false; } } }
-document.addEventListener('focusout', function(){ setTimeout(function(){ if(!REDRAW || SH) return; var a = document.activeElement; if(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return; REDRAW = false; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } }, 0); });
+document.addEventListener('focusout', function(){ if(!REDRAW || SH) return; setTimeout(function(){ if(!REDRAW || SH) return; var a = document.activeElement; if(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return; REDRAW = false; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } }, 0); });
 window.addEventListener('storage', function(e){
   if(e.key === KEY || e.key === null) adoptNow();
   if(e.key === PROKEY || e.key === null){ PRO = lsGet(PROKEY, null) || {}; HUSH = true; try{ renderPro(); renderChart(); }finally{ HUSH = false; } }
 });
-window.addEventListener('pageshow', function(e){ if(e.persisted) adoptNow(); });
-document.addEventListener('visibilitychange', function(){ if(!document.hidden){ adoptNow(); tick(); } });
+window.addEventListener('pageshow', function(e){ startTick(); if(e.persisted) adoptNow(); });
+window.addEventListener('pagehide', stopTick);
+document.addEventListener('visibilitychange', function(){ if(document.hidden){ stopTick(); } else { startTick(); adoptNow(); tick(); } });
 /* before anything here changes the log, take what another tab saved */
 ['click', 'input', 'change'].forEach(function(n){ window.addEventListener(n, function(e){ if(!SH && e.target && e.target.closest && !e.target.closest('#sheet')) freshRender(); }, true); });
 /* a redraw between pressing and releasing a button eats the click (r1 user #19): redraws asked for during a press wait for the release */
-var PRESSED = false, LATER = null;
-function later(fn){ if(PRESSED) LATER = fn; else fn(); }
+var PRESSED = false, LATER = [], upTimer = 0;
+function later(fn){ if(PRESSED) LATER.push(fn); else fn(); }
+function flushLater(){ PRESSED = false; clearTimeout(upTimer); upTimer = 0; if(LATER.length){ var q = LATER.splice(0); q.forEach(function(f){ f(); }); } }
 window.addEventListener('pointerdown', function(){ PRESSED = true; }, true);
-['click', 'pointercancel'].forEach(function(n){ window.addEventListener(n, function(){ setTimeout(function(){ PRESSED = false; if(LATER){ var f = LATER; LATER = null; f(); } }, 0); }, true); });
-window.addEventListener('pointerup', function(){ setTimeout(function(){ if(PRESSED){ PRESSED = false; if(LATER){ var f = LATER; LATER = null; f(); } } }, 400); }, true);
+['click', 'pointercancel'].forEach(function(n){ window.addEventListener(n, function(){ if(!PRESSED && !LATER.length) return; setTimeout(flushLater, 0); }, true); });
+window.addEventListener('pointerup', function(){ if(!PRESSED) return; clearTimeout(upTimer); upTimer = setTimeout(flushLater, 400); }, true);
 /* the clock moves: redraw once a minute; past midnight the log follows to the new day if it was showing today (r1 #10) */
-var TODAY = BBL.dayKey(Date.now());
+var TODAY = BBL.dayKey(Date.now()), tickTimer = null;
 function tick(){
-  var tk = BBL.dayKey(Date.now()); if(tk !== TODAY){ if(DAYKEY === TODAY){ DAYKEY = tk; REP = null; $('repOut').hidden = true; } TODAY = tk; if(!SH){ HUSH = true; try{ renderDay(); }finally{ HUSH = false; } } }
+  var tk = BBL.dayKey(Date.now()); if(tk !== TODAY){ if(DAYKEY === TODAY){ DAYKEY = tk; clearRep(); } TODAY = tk; if(!SH){ HUSH = true; try{ renderDay(); }finally{ HUSH = false; } } }
   var a = document.activeElement; if(SH || PRESSED || (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) return;
   HUSH = true; try{ NOW = Date.now(); renderTags(); }finally{ HUSH = false; }
 }
-setInterval(tick, 60e3);
+function startTick(){ if(tickTimer === null) tickTimer = setInterval(tick, 60e3); }
+function stopTick(){ if(tickTimer !== null){ clearInterval(tickTimer); tickTimer = null; } }
+if(!document.hidden) startTick();
 
 /* ---------- start ---------- */
 (function(){ var t = lsGet(THEMEKEY, null); var night = t ? t === 'night' : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); theme(night); })();
 var RETURNING = load();
 renderAll();
 recheckPro();
-try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && !HUSH){ seenPro = true; trackFirst('pro-view', true); } }); }).observe($('proSec')); }catch(e){}
+try{ var seenPro = false, proObs = null;
+  if(!isPro()){ proObs = new IntersectionObserver(function(es){ es.forEach(function(x){ if(isPro()){ if(proObs){ proObs.disconnect(); proObs = null; } return; } if(x.isIntersecting && !seenPro && !HUSH){ seenPro = true; trackFirst('pro-view', true); if(proObs){ proObs.disconnect(); proObs = null; } } }); }); proObs.observe($('proSec')); }
+}catch(e){}
 if(GC_CODE && !SKIP){ if(SELFTEST){ if(window.goatcounter) window.goatcounter.no_onload = true; else window.goatcounter = {no_onload: true}; }   // a self-test page view is not a real visit (r1 #8): sent below as pageview.<tag>
   var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); document.head.appendChild(gs); }
 (function(){
