@@ -13,6 +13,7 @@
 <meta property="og:image" content="https://samsbench.com/bottle-baby-log/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6efe4">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='11' y='2' width='10' height='5' rx='2' fill='%23b8430e'/%3E%3Crect x='9' y='7' width='14' height='22' rx='5' fill='%23f4e2c6' stroke='%237a4b20' stroke-width='2'/%3E%3Cpath d='M12 15h8M12 19h8M12 23h8' stroke='%237a4b20' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -183,9 +184,12 @@ body.sheetOpen .toast{bottom:auto;top:12px}
   .log .hideS{display:none}
 }
 @media print{
+  :root,:root[data-theme="night"]{--bg:#fff;--panel:#fff;--panel2:#f5f5f5;--ink:#000;--ink2:#333;--line:#ccc}
   body{background:#fff;color:#000}
-  body > *:not(#printArea){display:none!important}
-  #printArea{display:block}
+  .nightBtn,#proSec,#startBox,#exBar,.toast,.scrim,.sheet,#saveWarn,#how .row,#repBox .row,#setBox .row{display:none!important}
+  .panel,.litter{box-shadow:none;border-color:#bbb}
+  body.printing > *:not(#printArea){display:none!important}
+  body.printing #printArea{display:block}
   #printArea table{border-collapse:collapse;width:100%;font-size:12px;margin-bottom:14px}
   #printArea th,#printArea td{border:1px solid #999;padding:3px 5px;text-align:left}
   #printArea h2{font-size:18px;margin:14px 0 6px}
@@ -205,7 +209,7 @@ body.sheetOpen .toast{bottom:auto;top:12px}
     <p>For fosters with bottle babies. Tap the kitten, type the weight before and after, tap pee and poop. The log marks a kitten that hasn't gained in 24 hours, dropped 10%, or hasn't peed, and makes the daily sheet your foster coordinator asks for. Free, works in your phone's browser, no sign-up.</p>
   </section>
 
-  <div class="exbar" id="exBar" hidden><span>This is an example litter. Tap a kitten to try it.</span><button class="btn small" id="startOwn">Start my litter</button></div>
+  <div class="exbar" id="exBar" hidden><span>Sample litter loaded — tap any kitten to try logging, or start your own.</span><button class="btn small" id="startOwn">Start my litter</button></div>
 
   <section class="litter" id="litterBox">
     <div class="lbar">
@@ -288,11 +292,11 @@ body.sheetOpen .toast{bottom:auto;top:12px}
     </ul>
     <div id="proBuy">
       <div class="plans">
-        <div class="plan"><b>First month free</b>, then<br><span class="price" id="pMonth">$3</span> a month<br>Cancel any time.<a class="btn" id="buyPro" href="#" rel="noopener">Try Pro free for a month</a></div>
+        <div class="plan"><b>First month free</b>, then<br><span class="price" id="pMonth">$3</span> a month<br>Cancel any time.<a class="btn" id="buyPro" href="#" target="_blank" rel="noopener noreferrer">Try Pro free for a month</a></div>
       </div>
-      <p style="font-size:15px">Checkout by Whop, a payment company. Card, Apple Pay or PayPal. Cancel on Whop before the free month is up and you pay nothing.</p>
+      <p style="font-size:15px">Checkout by Whop, a payment company. Card, Apple Pay or PayPal. Cancel on Whop before the free month is up and you pay nothing. 30-day refunds, no account needed.</p>
       <label for="proKey" class="lbl">Already bought? Enter the email you paid with, or a gift code.</label>
-      <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
+      <div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
     </div>
     <p id="proMsg" aria-live="polite"></p>
     <div id="proState"></div>
@@ -529,7 +533,7 @@ var BBL = (function(){
     var rows = [['date', 'time', 'kitten', 'collar', 'entry', 'weight_before_g', 'weight_after_g', 'took_ml', 'pee', 'poop', 'stool', 'note']];
     litter.log.slice().sort(byTime).forEach(function(e){
       var k = names[e.k] || {name: '?', color: ''}, d = new Date(e.t);
-      rows.push([dayKey(e.t), ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), k.name, colorOf(k.color).name, kindOf(e), num(e.before) == null ? '' : num(e.before), num(e.after) == null ? '' : num(e.after), intake(e) == null ? '' : intake(e), e.pee ? 1 : 0, e.poop ? 1 : 0, e.stool || '', e.note || '']);
+      rows.push([dayKey(e.t), ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), k.name || colorOf(k.color).name, colorOf(k.color).name, kindOf(e), num(e.before) == null ? '' : num(e.before), num(e.after) == null ? '' : num(e.after), intake(e) == null ? '' : intake(e), e.pee ? 1 : 0, e.poop ? 1 : 0, e.stool || '', e.note || '']);
     });
     return rows.map(function(r){ return r.map(function(c){ c = String(c); if(/^[=+\-@\t\r]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n') + '\r\n';
   }
@@ -808,7 +812,11 @@ function renderDay(){
   $('dNext').disabled = DAYKEY >= BBL.dayKey(Date.now());
   var es = l.log.filter(function(e){ return e.t >= a && e.t < b; }).sort(function(x, y){ return y.t - x.t; });
   if(!es.length){ $('dayLog').innerHTML = '<div class="empty">Nothing logged ' + (DAYKEY === BBL.dayKey(Date.now()) ? 'yet today. Tap a kitten above after each feeding.' : 'on this day.') + '</div>'; return; }
-  $('dayLog').innerHTML = '<div class="tblwrap"><table class="log"><thead><tr><th>Time</th><th>Kitten</th><th class="num">Before</th><th class="num hideS">After</th><th class="num">mL</th><th>Pee · poop</th><th class="hideS">Note</th></tr></thead><tbody>' +
+  var totF = 0, totMl = 0, totPee = 0, totPoop = 0;
+  es.forEach(function(e){ if(BBL.isFeed(e)){ totF++; var m = BBL.intake(e); if(m != null) totMl += m; } if(e.pee) totPee++; if(e.poop) totPoop++; });
+  totMl = Math.round(totMl * 10) / 10;
+  var sumLine = '<p class="hint" style="margin:0 0 8px"><b>Day totals:</b> ' + totF + ' feeding' + (totF === 1 ? '' : 's') + (totMl ? ' · ' + totMl + ' mL' : '') + ' · ' + totPee + ' pee · ' + totPoop + ' poop</p>';
+  $('dayLog').innerHTML = sumLine + '<div class="tblwrap"><table class="log"><thead><tr><th>Time</th><th>Kitten</th><th class="num">Before</th><th class="num hideS">After</th><th class="num">mL</th><th>Pee · poop</th><th class="hideS">Note</th></tr></thead><tbody>' +
     es.map(function(e){ var k = kitOf(l, e.k) || {color: 'grey', name: '?'}, ml = BBL.intake(e);
       return '<tr class="rowbtn" data-entry="' + esc(e.id) + '" tabindex="0" title="Tap to change"><td class="num">' + esc(BBL.fmtClock(e.t)) + '</td><td><span class="dot" style="--c:' + BBL.colorOf(k.color).hex + '"></span>' + esc(kName(k)) + '</td><td class="num">' + (e.before != null ? e.before : '') + '</td><td class="num hideS">' + (e.after != null ? e.after : '') + '</td><td class="num">' + (BBL.kindOf(e) === 'weigh' ? 'weigh-in' : BBL.kindOf(e) === 'potty' ? 'potty' : ml != null ? ml : '') + '</td><td>' + [e.pee ? 'pee' : '', e.poop ? 'poop' + (e.stool ? ' ' + esc(BBL.STOOL_WORD[e.stool] || e.stool) : '') : ''].filter(Boolean).join(' · ') + '</td><td class="hideS">' + esc(e.note) + '</td></tr>'; }).join('') +
     '</tbody></table></div><p class="hint">Tap a row to fix it.</p>';
@@ -877,7 +885,7 @@ function openSheet(kid, entryId, kind){
   $('fDel').hidden = !e || cont; $('fSaveNext').hidden = !!e && !cont;
   syncSheet();
   $('scrim').hidden = false; $('sheet').hidden = false; document.body.classList.add('sheetOpen');
-  setTimeout(function(){ (cont ? $('fAfter') : $('fBefore')).focus(); }, 60);
+  setTimeout(function(){ if(!$('sheet').contains(document.activeElement)) (cont ? $('fAfter') : $('fBefore')).focus(); }, 60);
 }
 function closeSheet(ask){
   if(ask && SH && SH.dirty && !confirm('Discard what you typed for this kitten?')) return;
@@ -896,14 +904,16 @@ function syncSheet(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-stool]'), function(b){ b.setAttribute('aria-pressed', SH.stool === b.dataset.stool ? 'true' : 'false'); });
   var b = BBL.num($('fBefore').value), a = BBL.num($('fAfter').value), ml = BBL.num($('fMl').value), warn = '';
   var took = BBL.intake({kind: kind, before: b, after: a, ml: ml});
-  $('fTook').hidden = kind === 'potty';
-  $('fTook').innerHTML = kind === 'weigh' ? 'Weigh-in, no feeding' : took != null ? 'Took <b class="num">' + took + ' mL</b>' + (ml != null ? ' (typed)' : '') : 'Type the weight before and after, and it works out the mL.';
   var l = lit(), w = BBL.latestWeight(l, SH.kit, Date.now()), body = b || (w && w.g);
+  var dayGuide = body ? BBL.guideMl(body, S.rules) : null, perFeed = dayGuide && l.every ? Math.round(dayGuide / (24 / l.every) * 10) / 10 : null;
+  $('fTook').hidden = kind === 'potty';
+  $('fTook').innerHTML = kind === 'weigh' ? 'Weigh-in, no feeding' : took != null ? 'Took <b class="num">' + took + ' mL</b>' + (ml != null ? ' (typed)' : '') + (perFeed ? ' <span class="hint">(rough guide ~' + perFeed + ' mL / feeding)</span>' : '') : 'Type the weight before and after to calculate mL.' + (perFeed ? ' <span class="hint">Rough guide: ~' + perFeed + ' mL per feeding (~' + dayGuide + ' mL/day).</span>' : '');
   if(kind === 'feed' && b != null && a != null && a < b && ml == null) warn = 'After is less than before. Swapped by mistake? <button class="chip" id="swapBA" type="button">Swap them</button>';
   else if(kind !== 'potty' && b != null && w && !SH.entry && (b > w.g * 1.6 || b < w.g * 0.6)) warn = b + ' g is far from the last weight (' + BBL.fmtG(w.g) + '). Check the number.';
   else if((b != null && (b < 40 || b > 3000)) || (a != null && kind === 'feed' && (a < 40 || a > 3000))) warn = 'That looks like an unusual kitten weight in grams. Check the scale is on grams.';
   else if(took != null && body && took > body * 0.05) warn = took + ' mL is more than the usual stomach size for ' + BBL.fmtG(body) + ' (about 4 mL per 100 g, Maddie\'s Fund chart). Check the numbers.';
-  $('fWarn').innerHTML = warn; $('fWarn').hidden = !warn;
+  if($('fWarn').dataset.w !== warn){ $('fWarn').dataset.w = warn; $('fWarn').innerHTML = warn; }
+  $('fWarn').hidden = !warn;
 }
 function saveSheet(next){
   if(!SH) return;
@@ -985,7 +995,7 @@ function makeReport(dayKey){
     c.fillStyle = '#2b1d14'; c.font = '700 20px ' + F; c.fillText(clip(c, kName(k), cols[1] - cols[0] - 10), cols[0], top + 30);
     c.font = '400 14px ' + F; c.fillStyle = '#4d3a2c'; c.fillText(clip(c, BBL.colorOf(k.color).name + (k.sex ? ', ' + (k.sex === 'f' ? 'F' : 'M') : '') + (s.age != null ? ', ~' + s.age + ' d' : ''), cols[1] - cols[0] - 10), cols[0], top + 52);
     c.fillStyle = '#2b1d14'; c.font = '700 20px ' + F; c.fillText(s.last ? BBL.fmtG(s.last.g) : '—', cols[1], top + 30);
-    if(s.last){ c.font = '400 14px ' + F; c.fillStyle = '#4d3a2c'; var wx = cols[1] + c.measureText('').width; c.font = '700 20px ' + F; wx = cols[1] + c.measureText(BBL.fmtG(s.last.g)).width + 6; c.font = '400 14px ' + F; c.fillText('at ' + BBL.fmtClock(s.last.t), wx, top + 30); }
+    if(s.last){ c.font = '700 20px ' + F; var wx = cols[1] + c.measureText(BBL.fmtG(s.last.g)).width + 6; c.font = '400 14px ' + F; c.fillStyle = '#4d3a2c'; if(cols[2] - wx > 28) c.fillText(clip(c, 'at ' + BBL.fmtClock(s.last.t), cols[2] - wx - 8), wx, top + 30); }
     if(s.change){ c.font = '700 15px ' + F; c.fillStyle = s.flags.some(function(f){ return f.k === 'slow'; }) ? '#7a4b00' : s.change.g > 0 ? '#1f7a3f' : s.change.g < 0 ? '#a3161d' : '#7a4b00'; c.fillText(clip(c, BBL.fmtChange(s.change), cols[2] - cols[1] - 10), cols[1], top + 52); }
     c.fillStyle = '#2b1d14'; c.font = '700 20px ' + F; c.fillText(s.feeds + (s.mlKnown ? ' · ' + s.ml + ' mL' : ''), cols[2], top + 30);
     c.font = '400 14px ' + F; c.fillStyle = '#4d3a2c';
@@ -1025,7 +1035,8 @@ function copy(txt, msg){
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fall); else fall();
 }
 
-/* ---------- whole stay (Pro) ---------- */
+/* ---------- whole stay (Free) ---------- */
+window.addEventListener('afterprint', function(){ document.body.classList.remove('printing'); });
 function stayReport(){
   fresh(); var l = lit(), ds = BBL.days(l); if(!ds.length){ say('Nothing logged yet.'); return; }
   var h = '<h2>' + esc(l.name || 'Litter') + (S.who ? ' · ' + esc(S.who) : '') + '</h2><p>' + esc(new Date(BBL.dayStart(ds[0]) + 12 * BBL.H).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + ' to ' + esc(new Date(BBL.dayStart(ds[ds.length - 1]) + 12 * BBL.H).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + '. Weights in grams: the last weight of each day, taken before a feeding; change is against the weight about 24 hours earlier.</p>';
@@ -1035,16 +1046,21 @@ function stayReport(){
       ds.map(function(key){ var s = BBL.daySummary(l, k, key, S.rules, Date.now());
         return '<tr><td>' + esc(new Date(BBL.dayStart(key) + 12 * BBL.H).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + '</td><td>' + (s.age != null ? s.age : '') + '</td><td>' + (s.last ? s.last.g + ' (' + esc(BBL.fmtClock(s.last.t)) + ')' : '') + '</td><td>' + esc(s.change ? BBL.fmtChange(s.change) : '') + '</td><td>' + s.feeds + '</td><td>' + esc(BBL.mlWords(s)) + '</td><td>' + s.pee + '</td><td>' + s.poop + (Object.keys(s.stools).filter(function(x){ return x !== 'logged'; }).length ? ' (' + esc(BBL.stoolWords(s).join(', ')) + ')' : '') + '</td><td>' + esc(s.notes.map(function(n){ return n.note; }).join('; ')) + '</td></tr>'; }).join('') + '</tbody></table>';
   });
-  $('printArea').innerHTML = h; if(!S.example){ trackFirst('stay-report'); trackU('u-export'); }
+  $('printArea').innerHTML = h; document.body.classList.add('printing'); if(!S.example){ trackFirst('stay-report'); trackU('u-export'); }
   setTimeout(function(){ window.print(); }, 50);
 }
 function csvOut(){
   if(!isPro()){ proGate('The CSV'); return; }
-  var l = lit(); download(new Blob([BBL.csv(l)], {type: 'text/csv'}), (l.name || 'litter').replace(/[^A-Za-z0-9-]+/g, '-').toLowerCase() + '-' + BBL.dayKey(Date.now()) + '.csv'); track('csv'); if(!S.example) trackU('u-export');
+  fresh(); var l = lit(), slug = (l.name || 'litter').replace(/[^A-Za-z0-9-]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'litter';
+  download(new Blob([BBL.csv(l)], {type: 'text/csv;charset=utf-8'}), slug + '-' + BBL.dayKey(Date.now()) + '.csv'); track('csv'); if(!S.example) trackU('u-export');
 }
 
 /* ---------- litters ---------- */
-function startOwn(){ $('startBox').hidden = false; $('startBox').scrollIntoView({behavior: 'smooth'}); setTimeout(function(){ $('nLit').focus(); }, 300); }
+function startOwn(){
+  $('startBox').querySelector('h2').textContent = S.example ? 'Start your litter' : 'New litter';
+  $('nCancel').textContent = S.example ? 'Back to the example' : 'Cancel';
+  $('startBox').hidden = false; $('startBox').scrollIntoView({behavior: 'smooth'}); setTimeout(function(){ $('nLit').focus(); }, 300);
+}
 function createLitter(){
   if(!S.example && S.litters.length && !isPro()){ $('startBox').hidden = true; renderAll(); proGate('A second litter'); return; }   // another tab already started one (r2b #11)
   var n = +$('nCount').value || 1, now = Date.now(), cols = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink', 'teal'];
@@ -1086,6 +1102,7 @@ function affCode(){
 function buyUrl(){ var a = affCode(); return a ? CHECKOUT_PLAN + '?a=' + encodeURIComponent(a) : CHECKOUT_HOME; }
 function renderPro(){
   $('buyPro').href = buyUrl(); $('pMonth').textContent = PRICE;
+  $('csvBtn').textContent = isPro() ? 'Download CSV' : 'Download CSV (Pro)';
   if(isPro()){
     $('proBuy').hidden = true;
     $('proState').innerHTML = '<p class="ok">Pro is on in this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Thank you.</p><p>On another phone, enter the same email or code there.</p>';
@@ -1163,7 +1180,7 @@ document.addEventListener('click', function(e){
   var t = e.target.closest('button,a,tr[data-entry]'); if(!t) return;
   if(t.dataset.kit){ openSheet(t.dataset.kit); return; }
   if(t.dataset.entry){ var en = lit().log.filter(function(x){ return x.id === t.dataset.entry; })[0]; if(en) openSheet(en.k, en.id); return; }
-  if(t.id === 'swapBA'){ var b = $('fBefore').value; $('fBefore').value = $('fAfter').value; $('fAfter').value = b; syncSheet(); return; }
+  if(t.id === 'swapBA'){ var b = $('fBefore').value; $('fBefore').value = $('fAfter').value; $('fAfter').value = b; if(SH) SH.dirty = true; syncSheet(); return; }
   if(t.dataset.kind && SH){
     if(SH.cont && t.dataset.kind !== 'feed'){   // carrying on a feeding: another kind is a new entry, the earlier one stays (r2 #1)
       SH.entry = null; SH.cont = false; SH.pee = SH.poop = false; SH.stool = ''; $('fBefore').value = ''; $('fAfter').value = ''; $('fMl').value = ''; $('fNote').value = ''; $('fTime').value = localInput(Date.now());   // a new entry is now (r2b #2)
@@ -1201,7 +1218,7 @@ document.addEventListener('click', function(e){
   if(t.id === 'csvBtn'){ csvOut(); return; }
   if(t.id === 'stayBtn'){ stayReport(); return; }
   if(t.id === 'bBackup'){ backup(); return; }
-  if(t.id === 'bWipe'){ if(confirm('Erase every litter and log saved in this browser?')){ try{ localStorage.removeItem(KEY); }catch(x){} S = example(); DAYKEY = BBL.dayKey(Date.now()); renderAll(); say('Erased.'); } return; }
+  if(t.id === 'bWipe'){ if(confirm('Erase every litter and log saved in this browser?')){ try{ localStorage.removeItem(KEY); }catch(x){} RAW = null; REP = null; $('repOut').hidden = true; S = example(); DAYKEY = BBL.dayKey(Date.now()); renderAll(); say('Erased.'); } return; }
   if(t.id === 'bShare'){ copy(shareLink(), 'Link copied. Paste it into a message to another foster.'); trackFirst('share-copy', true); return; }
   if(t.id === 'btnUnlock'){ unlock(); return; }
   if(t.id === 'buyPro'){ buyTrack('buy-click'); return; }
